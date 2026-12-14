@@ -1,23 +1,43 @@
 import { useState } from 'react';
-import { useParams, Link as RouterLink } from 'react-router-dom';
-import {
-  Alert, Box, Button, Chip, LinearProgress, Link, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography,
-} from '@mui/material';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Box, Button, Chip, Stack, Typography, Alert } from '@mui/material';
+import { ArrowBack, AutoAwesome, Download } from '@mui/icons-material';
 import type { AiAuditResult, AuditFinding } from '../../../shared/contracts/index.js';
 import { TA } from '../constants/texts-audit';
+import { useColorMode } from '../theme/ColorMode';
 import { useAudit } from '../hooks/useAudit';
+import { useApis } from '../hooks/useApis';
 import * as auditApi from '../services/audit-api';
 import { ApiRequestError } from '../services/api-client';
 import ErrorAlert from '../components/ErrorAlert';
 import LoadingSpinner from '../components/LoadingSpinner';
-import MethodChip from '../components/MethodChip';
+import { CodeBlock, MethodBadge, Panel, PixelMeter, scoreLevel } from '../components/ui';
+
+type Filter = 'all' | 'error' | 'warning' | 'ai';
 
 export default function AuditPage() {
   const { projectId, apiId } = useParams<{ projectId: string; apiId: string }>();
+  const navigate = useNavigate();
+  const { palette } = useColorMode();
   const { audit, loading, error } = useAudit(apiId);
+  const { apis } = useApis(projectId, 1, 100);
+  const [filter, setFilter] = useState<Filter>('all');
   const [ai, setAi] = useState<AiAuditResult | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<ApiRequestError | null>(null);
+
+  const api = apis.find((a) => a.id === apiId);
+
+  if (loading) return <LoadingSpinner />;
+  if (!audit) return <ErrorAlert error={error} />;
+
+  const scoreColor = audit.score >= 70 ? palette.pass : audit.score >= 40 ? palette.warn : palette.error;
+  const barColor = audit.score >= 70 ? palette.pass : palette.errorBar;
+  const visible: AuditFinding[] = audit.findings.filter((f) => {
+    if (filter === 'all' || filter === 'ai') return true;
+    return f.severity === filter;
+  });
+  const suggestionFor = (id: string) => ai?.suggestions.find((s) => s.findingId === id);
 
   const askAi = async () => {
     if (!apiId) return;
@@ -32,116 +52,122 @@ export default function AuditPage() {
     }
   };
 
-  if (loading) return <LoadingSpinner />;
-
-  const findings: AuditFinding[] = audit?.findings ?? [];
-  const suggestionFor = (id: string) => ai?.suggestions.find((s) => s.findingId === id);
-
   return (
-    <>
-      <Link component={RouterLink} to={`/projects/${projectId}/apis/${apiId}/endpoints`} underline="hover">
-        {TA.audit.back}
-      </Link>
-      <Typography variant="h4" sx={{ my: 2 }}>
-        {TA.audit.title}
-      </Typography>
+    <Stack spacing={2.5}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1.5}>
+        <Button startIcon={<ArrowBack />} onClick={() => navigate(`/projects/${projectId}/apis`)} sx={{ fontWeight: 800, color: 'text.primary' }}>
+          {TA.audit.back}
+        </Button>
+        <Stack direction="row" spacing={1}>
+          <Button variant="outlined" startIcon={<Download />} href={auditApi.exportUrl(apiId ?? '', 'openapi')}
+            sx={{ fontWeight: 800, borderColor: 'divider', color: 'text.primary' }}>
+            OpenAPI
+          </Button>
+          <Button variant="outlined" startIcon={<Download />} href={auditApi.exportUrl(apiId ?? '', 'postman')}
+            sx={{ fontWeight: 800, borderColor: 'divider', color: 'text.primary' }}>
+            Postman
+          </Button>
+        </Stack>
+      </Stack>
 
-      <ErrorAlert error={error} />
-
-      {audit && (
-        <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} alignItems={{ sm: 'center' }}>
-            <Box sx={{ minWidth: 160 }}>
-              <Typography variant="overline" color="text.secondary">{TA.audit.score}</Typography>
-              <Typography variant="h2" sx={{ lineHeight: 1 }}>{audit.score}</Typography>
-            </Box>
-            <Box sx={{ flexGrow: 1 }}>
-              <LinearProgress variant="determinate" value={audit.score} sx={{ height: 12, borderRadius: 6 }} />
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{TA.audit.scoreHint}</Typography>
+      <Panel>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'auto minmax(0, 1fr)' }, gap: { xs: 2.5, md: 4 }, alignItems: 'center' }}>
+          <Stack direction="row" alignItems="baseline" spacing={1.25}>
+            <Typography sx={{ fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 700, fontSize: 64, lineHeight: 1, color: scoreColor }}>
+              {audit.score}
+            </Typography>
+            <Box>
+              <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 800 }}>/ 100 · {TA.maturity}</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 800 }}>{TA.levels[scoreLevel(audit.score)]}</Typography>
             </Box>
           </Stack>
-        </Paper>
-      )}
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 800, mb: 0.75 }}>
+              {api?.name ?? ''} · {TA.audit.scoreHint}
+            </Typography>
+            <PixelMeter value={audit.score} tone={barColor} />
+          </Box>
+        </Box>
+      </Panel>
 
-      <Typography variant="h5" sx={{ mb: 1 }}>{TA.audit.findings}</Typography>
-      {findings.length === 0 ? (
-        <Alert severity="success" sx={{ mb: 3 }}>{TA.audit.noFindings}</Alert>
-      ) : (
-        <Paper variant="outlined" sx={{ mb: 3, overflowX: 'auto' }}>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>{TA.audit.severity}</TableCell>
-                <TableCell>{TA.audit.rule}</TableCell>
-                <TableCell>{TA.audit.location}</TableCell>
-                <TableCell>Hallazgo</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {findings.map((f) => {
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: 'minmax(0, 1.4fr) minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
+        <Panel sx={{ p: 0, overflow: 'hidden' }}>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1}
+            sx={{ px: 2.5, py: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h6">{TA.audit.findings} · {audit.findings.length}</Typography>
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              {(Object.keys(TA.audit.filters) as Filter[]).map((key) => (
+                <Chip
+                  key={key}
+                  size="small"
+                  clickable
+                  onClick={() => setFilter(key)}
+                  color={filter === key ? 'primary' : 'default'}
+                  variant={filter === key ? 'filled' : 'outlined'}
+                  label={TA.audit.filters[key]}
+                />
+              ))}
+            </Stack>
+          </Stack>
+          {audit.findings.length === 0 ? (
+            <Typography sx={{ p: 2.5, color: 'text.secondary' }}>{TA.audit.noFindings}</Typography>
+          ) : visible.length === 0 ? (
+            <Typography sx={{ p: 2.5, color: 'text.secondary' }}>{TA.audit.noFiltered}</Typography>
+          ) : (
+            <Box role="list" sx={{ p: 1 }}>
+              {visible.map((f) => {
                 const suggestion = suggestionFor(f.id);
                 return (
-                  <TableRow key={f.id} sx={{ verticalAlign: 'top' }}>
-                    <TableCell>
+                  <Box key={f.id} role="listitem" sx={{ px: 1.75, py: 1.5, borderRadius: '12px', '&:hover': { bgcolor: 'action.hover' } }}>
+                    <Stack direction="row" alignItems="center" spacing={1.25} flexWrap="wrap" useFlexGap>
                       <Chip
                         size="small"
                         label={f.severity === 'error' ? TA.audit.error : TA.audit.warning}
-                        color={f.severity === 'error' ? 'error' : 'warning'}
+                        sx={{
+                          fontWeight: 800,
+                          color: f.severity === 'error' ? palette.error : palette.warn,
+                          bgcolor: f.severity === 'error' ? palette.errorSoft : palette.warnSoft,
+                        }}
                       />
-                    </TableCell>
-                    <TableCell sx={{ fontFamily: 'var(--font-mono)' }}>{f.rule}</TableCell>
-                    <TableCell>
-                      <MethodChip method={f.method} />{' '}
-                      <Typography component="span" sx={{ fontFamily: 'var(--font-mono)' }}>{f.path}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography sx={{ fontWeight: 700 }}>{f.title}</Typography>
-                      <Typography variant="body2" color="text.secondary">{f.detail}</Typography>
-                      {suggestion && (
-                        <Box sx={{ mt: 1.5, p: 1.5, borderRadius: 2, bgcolor: 'background.default' }}>
-                          <Typography variant="body2" sx={{ mb: 1 }}>{suggestion.explanation}</Typography>
-                          <Box component="pre" sx={{ m: 0, fontFamily: 'var(--font-mono)', fontSize: 13, whiteSpace: 'pre-wrap' }}>
-                            {suggestion.fix}
-                          </Box>
-                        </Box>
-                      )}
-                    </TableCell>
-                  </TableRow>
+                      <Typography sx={{ fontFamily: 'var(--font-mono)', fontSize: 12.5, fontWeight: 700 }}>{f.rule}</Typography>
+                      <MethodBadge method={f.method} />
+                      <Typography sx={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700 }}>{f.path}</Typography>
+                    </Stack>
+                    <Typography sx={{ mt: 0.75, fontWeight: 800 }}>{f.title}</Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>{f.detail}</Typography>
+                    {suggestion && (
+                      <Box sx={{ mt: 1.25, display: 'grid', gap: 1 }}>
+                        <Typography variant="body2">{suggestion.explanation}</Typography>
+                        <CodeBlock label={TA.audit.aiFix} code={suggestion.fix} maxHeight={200} />
+                      </Box>
+                    )}
+                  </Box>
                 );
               })}
-            </TableBody>
-          </Table>
-        </Paper>
-      )}
-
-      <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
-        <Typography variant="h5" sx={{ mb: 1 }}>{TA.audit.aiTitle}</Typography>
-        <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
-          <Button variant="contained" onClick={askAi} disabled={aiLoading || findings.length === 0}>
-            {TA.audit.aiButton}
-          </Button>
-          {ai && (
-            <Typography variant="body2" color="text.secondary">
-              {TA.audit.aiModel}: {ai.model} · {TA.audit.aiRemaining}: {ai.remainingToday}
-            </Typography>
+            </Box>
           )}
-        </Stack>
-        {aiLoading && <Typography color="text.secondary">{TA.audit.aiLoading}</Typography>}
-        <ErrorAlert error={aiError} />
-        {ai && ai.suggestions.length === 0 && <Typography color="text.secondary">{TA.audit.aiEmpty}</Typography>}
-      </Paper>
+        </Panel>
 
-      <Paper variant="outlined" sx={{ p: 3 }}>
-        <Typography variant="h5" sx={{ mb: 2 }}>{TA.audit.exportTitle}</Typography>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-          <Button variant="outlined" href={auditApi.exportUrl(apiId ?? '', 'openapi')} download>
-            {TA.audit.exportOpenApi}
-          </Button>
-          <Button variant="outlined" href={auditApi.exportUrl(apiId ?? '', 'postman')} download>
-            {TA.audit.exportPostman}
-          </Button>
-        </Stack>
-      </Paper>
-    </>
+        <Panel>
+          <Stack spacing={1.5}>
+            <Typography variant="h6">{TA.audit.aiTitle}</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>{TA.audit.aiHint}</Typography>
+            <Button
+              variant="contained" startIcon={<AutoAwesome />} onClick={askAi} disabled={aiLoading || audit.findings.length === 0}
+              sx={{ alignSelf: 'flex-start', fontWeight: 800, bgcolor: palette.ai, color: '#fff', '&:hover': { bgcolor: palette.ai } }}
+            >
+              {aiLoading ? TA.audit.aiLoading : TA.audit.aiButton}
+            </Button>
+            {audit.findings.length === 0 && <Typography variant="body2">{TA.audit.aiEmpty}</Typography>}
+            <ErrorAlert error={aiError} />
+            {ai && (
+              <Alert severity="info">
+                {TA.audit.aiModel}: {ai.model} · {TA.audit.aiRemaining}: {ai.remainingToday}
+              </Alert>
+            )}
+          </Stack>
+        </Panel>
+      </Box>
+    </Stack>
   );
 }
