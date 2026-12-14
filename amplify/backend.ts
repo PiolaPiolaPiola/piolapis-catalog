@@ -1,10 +1,11 @@
 import { defineBackend } from '@aws-amplify/backend';
+import { Stack } from 'aws-cdk-lib';
 import * as apigateway from 'aws-cdk-lib/aws-apigateway';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import { api } from './functions/api/resource';
 
-// Values come from Amplify console environment variables (set once, see the deployment guide).
+// Values come from the terminal (sandbox) or the Amplify console environment variables.
 function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
@@ -17,7 +18,10 @@ const backend = defineBackend({ api });
 
 const fn = backend.api.resources.lambda;
 const cfnFn = backend.api.resources.cfnResources.cfnFunction;
-const apiStack = backend.createStack('catalog-api-stack');
+
+// All resources live in the function's stack. A separate stack would create a circular dependency
+// (the API points to the function and the function's security group points back to the API).
+const apiStack = Stack.of(fn);
 
 // Database connection (RDS is in the same VPC as the Lambda).
 const dbSecurityGroupId = requireEnv('DB_SECURITY_GROUP_ID');
@@ -40,12 +44,12 @@ const lambdaSecurityGroup = new ec2.SecurityGroup(apiStack, 'LambdaSecurityGroup
 const dbSecurityGroup = ec2.SecurityGroup.fromSecurityGroupId(apiStack, 'DbSecurityGroup', dbSecurityGroupId);
 dbSecurityGroup.addIngressRule(lambdaSecurityGroup, ec2.Port.tcp(5432), 'Catalog API Lambda to PostgreSQL');
 
-// Attach the Lambda to the VPC through the L1 resource (Amplify creates the function for us).
+// Attach the Lambda to the VPC through the L1 resource.
 cfnFn.vpcConfig = {
   subnetIds,
   securityGroupIds: [lambdaSecurityGroup.securityGroupId],
 };
-backend.api.resources.lambda.role?.addManagedPolicy(
+fn.role?.addManagedPolicy(
   iam.ManagedPolicy.fromAwsManagedPolicyName('service-role/AWSLambdaVPCAccessExecutionRole')
 );
 
