@@ -1,4 +1,4 @@
-import { desc, eq, sql } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection.js';
 import { projects } from '../db/schema/index.js';
 import { AppError } from '../middleware/error-handler.js';
@@ -36,7 +36,7 @@ export async function listProjects(
   const rows = await db
     .select({ project: projects, apiCount: apiCountSql })
     .from(projects)
-    .orderBy(desc(projects.createdAt))
+    .orderBy(asc(projects.createdAt))
     .limit(pageSize)
     .offset((page - 1) * pageSize);
 

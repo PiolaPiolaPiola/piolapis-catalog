@@ -5,7 +5,6 @@ import { db } from '../db/connection.js';
 import { aiUsage } from '../db/schema/index.js';
 import { getEnv } from '../config/env.js';
 import { AppError } from '../middleware/error-handler.js';
-import { auditApi } from './audit.service.js';
 import { aiSuggestionSchema, type AiAuditResult, type AuditFinding } from '../../../shared/contracts/index.js';
 
 const MAX_FINDINGS = 30;
@@ -34,11 +33,7 @@ async function reserveCall(limit: number): Promise<number> {
     .returning({ count: aiUsage.count });
   if (row.count > limit) {
     await releaseCall();
-    throw new AppError(
-      'AI_LIMIT_REACHED',
-      'Se alcanzó el límite diario de consultas con IA. Intenta mañana.',
-      429
-    );
+    throw new AppError('AI_LIMIT_REACHED', 'Se alcanzó el límite diario de consultas con IA. Intenta mañana.', 429);
   }
   return limit - row.count;
 }
@@ -65,14 +60,14 @@ function extractJson(text: string): unknown {
 
 function compactFindings(findings: AuditFinding[]): string {
   return JSON.stringify(
-    findings.map((f) => ({ findingId: f.id, rule: f.rule, method: f.method, path: f.path, title: f.title, detail: f.detail }))
+    findings.map((f) => ({ findingId: f.id, rule: f.rule, location: f.location, title: f.title, detail: f.detail, fix: f.fixCode }))
   );
 }
 
-export async function suggestFixes(apiId: string): Promise<AiAuditResult> {
+// Asks Amazon Bedrock to explain the findings of one API. Counts against the global daily limit.
+export async function suggestFixes(findings: AuditFinding[]): Promise<AiAuditResult> {
   const env = getEnv();
-  const audit = await auditApi(apiId);
-  const selected = audit.findings.slice(0, MAX_FINDINGS);
+  const selected = findings.slice(0, MAX_FINDINGS);
   if (selected.length === 0) {
     return { model: env.BEDROCK_MODEL_ID, remainingToday: env.AI_DAILY_LIMIT, suggestions: [] };
   }
@@ -108,6 +103,5 @@ export async function suggestFixes(apiId: string): Promise<AiAuditResult> {
   if (!parsed.success) {
     throw new AppError('AI_INVALID_RESPONSE', 'La IA no devolvió un resultado válido.', 502);
   }
-
   return { model: env.BEDROCK_MODEL_ID, remainingToday: remaining, suggestions: parsed.data.suggestions };
 }

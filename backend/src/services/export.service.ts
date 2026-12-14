@@ -1,46 +1,56 @@
-import { loadApi } from './audit.service.js';
+import { AppError } from '../middleware/error-handler.js';
+import type { ExportDocument, ExportQuery } from '../../../shared/contracts/index.js';
+import { buildGuide, buildOpenApi, buildPostman, toYaml } from '../domain/exporters.js';
+import { loadApi, loadStandards, contractOf } from './context.js';
 
-const POSTMAN_SCHEMA = 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json';
-
-// Converts OpenAPI path params ({id}) to Postman syntax (:id).
-const toPostmanPath = (path: string): string => path.replace(/\{([^}]+)\}/g, ':$1');
-
-export async function getOpenApiDocument(apiId: string): Promise<{ content: string; json: boolean; name: string; version: string }> {
-  const { api } = await loadApi(apiId);
-  return {
-    content: api.openApiDocument,
-    json: api.openApiDocument.trimStart().startsWith('{'),
-    name: api.name,
-    version: api.version,
-  };
+// File-name slug: "Payments API" → "payments-api".
+function slugOf(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
-export async function buildPostmanCollection(apiId: string) {
-  const { api, endpoints } = await loadApi(apiId);
-  const base = api.basePath === '/' ? '' : api.basePath;
-  return {
-    info: { name: `${api.name} ${api.version}`, schema: POSTMAN_SCHEMA },
-    variable: [{ key: 'baseUrl', value: `https://api.example.com${base}` }],
-    item: endpoints
-      .sort((a, b) => a.path.localeCompare(b.path) || a.method.localeCompare(b.method))
-      .map((endpoint) => {
-        const params = (endpoint.parameters ?? []) as Array<{ name?: string; in?: string }>;
-        const headers = params
-          .filter((p) => p.in === 'header' && p.name)
-          .map((p) => ({ key: p.name as string, value: '' }));
-        const path = toPostmanPath(endpoint.path);
-        return {
-          name: endpoint.summary ?? `${endpoint.method} ${endpoint.path}`,
-          request: {
-            method: endpoint.method,
-            header: headers,
-            url: {
-              raw: `{{baseUrl}}${path}`,
-              host: ['{{baseUrl}}'],
-              path: path.split('/').filter(Boolean),
-            },
-          },
-        };
-      }),
-  };
+export async function exportApi(apiId: string, query: ExportQuery): Promise<ExportDocument> {
+  const { row, endpoints } = await loadApi(apiId);
+  const api = { name: row.name, version: row.version, endpoints: contractOf(endpoints) };
+  const base = `${slugOf(row.name)}-${row.version}`;
+
+  if (query.format === 'postman') {
+    return {
+      content: JSON.stringify(buildPostman(api), null, 2),
+      filename: `${base}.postman_collection.json`,
+      mime: 'application/json',
+      label: 'postman_collection.json',
+    };
+  }
+  if (query.format === 'openapi') {
+    const doc = buildOpenApi(api);
+    if (query.openapi === 'json') {
+      return {
+        content: JSON.stringify(doc, null, 2),
+        filename: `${base}.openapi.json`,
+        mime: 'application/json',
+        label: 'openapi.json',
+      };
+    }
+    return {
+      content: toYaml(doc),
+      filename: `${base}.openapi.yaml`,
+      mime: 'text/yaml',
+      label: 'openapi.yaml',
+    };
+  }
+  if (query.format === 'guide') {
+    const std = await loadStandards(row.projectId);
+    return {
+      content: buildGuide(api, std),
+      filename: `${base}-guia.md`,
+      mime: 'text/markdown',
+      label: 'guia-integracion.md',
+    };
+  }
+  throw new AppError('INVALID_FORMAT', 'Formato de exportación no soportado.', 400);
 }
