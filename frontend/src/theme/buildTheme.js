@@ -1,0 +1,49 @@
+import { createTheme } from '@mui/material';
+import { palettes } from './palettes.js';
+
+export const buildTheme = (mode) => {
+  const p = palettes[mode];
+  return createTheme({
+    palette: {
+      mode,
+      primary: { main: p.lime, contrastText: p.onLime },
+      secondary: { main: p.ai },
+      success: { main: p.pass },
+      warning: { main: p.warnBar },
+      error: { main: p.errorBar },
+      background: { default: p.bg, paper: p.surface },
+      text: { primary: p.text, secondary: p.muted },
+      divider: p.line,
+    },
+    shape: { borderRadius: 14 },
+    typography: {
+      fontFamily: 'Nunito, system-ui, sans-serif',
+      h1: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 600, letterSpacing: '-0.01em' },
+      h2: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 600 },
+      h3: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 600 },
+      h4: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 600 },
+      h6: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 600 },
+      button: { textTransform: 'none', fontWeight: 800, letterSpacing: '0.01em' },
+    },
+    components: {
+      MuiButton: {
+        styleOverrides: {
+          root: {
+            borderRadius: 999,
+            transition: 'transform .15s ease, box-shadow .15s ease, background-color .15s ease',
+            '&:hover': { transform: 'translateY(-1px)' },
+            '&:active': { transform: 'translateY(0)' },
+            '&:focus-visible': { outline: `3px solid ${p.lime}`, outlineOffset: 3 },
+          },
+          containedPrimary: { boxShadow: `0 10px 22px -12px ${p.lime}`, '&:hover': { backgroundColor: p.limeHover } },
+        },
+      },
+      MuiChip: { styleOverrides: { root: { fontWeight: 800, borderRadius: 8 } } },
+      MuiTab: { styleOverrides: { root: { fontWeight: 800, minHeight: 44, '&.Mui-focusVisible': { outline: `2px solid ${p.lime}` } } } },
+      MuiIconButton: { styleOverrides: { root: { '&:focus-visible': { outline: `3px solid ${p.lime}`, outlineOffset: 2 } } } },
+      MuiTextField: { defaultProps: { size: 'small' } },
+      MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 12, backgroundColor: p.bg2 } } },
+      MuiSwitch: { styleOverrides: { switchBase: { '&.Mui-checked': { color: p.onLime }, '&.Mui-checked + .MuiSwitch-track': { backgroundColor: p.lime, opacity: 1 } } } },
+    },
+  });
+};
