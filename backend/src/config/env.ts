@@ -7,6 +7,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().url('Invalid database URL'),
+  // true enables TLS with the Amazon RDS CA (required on AWS, off for local Docker PostgreSQL)
+  DATABASE_SSL: z.enum(['true', 'false']).default('false'),
   FRONTEND_URL: z.string().url('Invalid frontend URL').default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 });

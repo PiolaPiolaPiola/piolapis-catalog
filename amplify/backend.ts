@@ -1,0 +1,81 @@
+import { defineBackend } from '@aws-amplify/backend';
+import * as apigateway from 'aws-cdk-lib/aws-apigateway';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import { api } from './functions/api/resource';
+
+// Values come from Amplify console environment variables (set once, see the deployment guide).
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing environment variable ${name}`);
+  }
+  return value;
+}
+
+const backend = defineBackend({ api });
+
+const fn = backend.api.resources.lambda;
+const cfnFn = backend.api.resources.cfnResources.cfnFunction;
+const apiStack = backend.createStack('catalog-api-stack');
+
+// Database connection (RDS is in the same VPC as the Lambda).
+const dbSecurityGroupId = requireEnv('DB_SECURITY_GROUP_ID');
+const vpcId = requireEnv('DB_VPC_ID');
+const subnetIds = requireEnv('DB_SUBNET_IDS').split(',').map((s) => s.trim());
+const availabilityZones = requireEnv('DB_AVAILABILITY_ZONES').split(',').map((s) => s.trim());
+
+const vpc = ec2.Vpc.fromVpcAttributes(apiStack, 'DbVpc', {
+  vpcId,
+  availabilityZones,
+  privateSubnetIds: subnetIds,
+});
+
+const lambdaSecurityGroup = new ec2.SecurityGroup(apiStack, 'LambdaSecurityGroup', {
+  vpc,
+  description: 'Outbound access for the catalog API Lambda',
+  allowAllOutbound: true,
+});
+
+const dbSecurityGroup = ec2.SecurityGroup.fromSecurityGroupId(apiStack, 'DbSecurityGroup', dbSecurityGroupId);
+dbSecurityGroup.addIngressRule(lambdaSecurityGroup, ec2.Port.tcp(5432), 'Catalog API Lambda to PostgreSQL');
+
+// Attach the Lambda to the VPC through the L1 resource (Amplify creates the function for us).
+cfnFn.vpcConfig = {
+  subnetIds,
+  securityGroupIds: [lambdaSecurityGroup.securityGroupId],
+};
+backend.api.resources.lambda.role?.addManagedPolicy(
+  iam.ManagedPolicy.fromAwsManagedPolicyName('service-role/AWSLambdaVPCAccessExecutionRole')
+);
+
+// Bedrock access for the AI audit (added in the next iteration).
+fn.role?.addToPrincipalPolicy(
+  new iam.PolicyStatement({
+    actions: ['bedrock:InvokeModel', 'bedrock:Converse'],
+    resources: ['*'],
+  })
+);
+
+cfnFn.environment = {
+  variables: {
+    DATABASE_URL: requireEnv('DATABASE_URL'),
+    DATABASE_SSL: 'true',
+    FRONTEND_URL: requireEnv('FRONTEND_URL'),
+    NODE_ENV: 'production',
+  },
+};
+
+// Public HTTP entry point: every path goes to the Express app.
+const restApi = new apigateway.LambdaRestApi(apiStack, 'CatalogRestApi', {
+  handler: fn,
+  proxy: true,
+  restApiName: 'catalog-api',
+  deployOptions: { stageName: 'prod' },
+});
+
+backend.addOutput({
+  custom: {
+    apiUrl: restApi.url,
+  },
+});
