@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link as RouterLink, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Link,
+  Button,
   Paper,
   Stack,
   Table,
@@ -30,6 +30,7 @@ interface ParameterRow {
 
 export default function EndpointDetailPanel() {
   const { endpointId } = useParams<{ endpointId: string }>();
+  const navigate = useNavigate();
   const { getEndpoint } = useEndpoints(undefined, '');
   const [detail, setDetail] = useState<EndpointDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -57,9 +58,9 @@ export default function EndpointDetailPanel() {
 
   return (
     <Stack spacing={3}>
-      <Link component={RouterLink} to={-1 as unknown as string} underline="hover" onClick={(e) => { e.preventDefault(); window.history.back(); }}>
+      <Button variant="text" onClick={() => navigate(-1)} sx={{ alignSelf: 'flex-start' }}>
         {T.common.back}
-      </Link>
+      </Button>
 
       <Stack direction="row" spacing={2} alignItems="center">
         <MethodChip method={detail.method} />
