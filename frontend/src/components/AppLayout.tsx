@@ -5,12 +5,13 @@ import { T } from '../constants/texts';
 export default function AppLayout() {
   return (
     <>
-      <AppBar position="static" elevation={0} color="primary">
-        <Toolbar>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+      <AppBar position="static" elevation={0} sx={{ backgroundColor: '#1a3204', color: '#ecf8da' }}>
+        <Toolbar sx={{ gap: 1.5 }}>
+          <Box component="img" src="/logo.png" alt={T.app.name} sx={{ width: 36, height: 36, objectFit: 'contain' }} />
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontFamily: 'var(--font-heading)' }}>
             {T.app.name}
           </Typography>
-          <Button color="inherit" component={RouterLink} to="/projects">
+          <Button color="inherit" component={RouterLink} to="/projects" sx={{ fontWeight: 800 }}>
             {T.app.nav.projects}
           </Button>
         </Toolbar>
