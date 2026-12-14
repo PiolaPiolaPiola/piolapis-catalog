@@ -5,6 +5,7 @@ import { getEnv } from './config/env.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { projectsRouter } from './routes/projects.routes.js';
 import { apisRouter } from './routes/apis.routes.js';
+import { endpointsRouter } from './routes/endpoints.routes.js';
 
 const env = getEnv();
 
@@ -69,6 +70,7 @@ export function createApp() {
   // Routes: Placeholder for future API routes
   app.use('/projects', projectsRouter);
   app.use('/', apisRouter);
+  app.use('/', endpointsRouter);
   // app.use('/apis', apisRouter);
   // app.use('/endpoints', endpointsRouter);
 
