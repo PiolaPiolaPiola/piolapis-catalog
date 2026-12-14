@@ -1,7 +1,10 @@
 {
   "name": "piolapis-catalog",
   "private": true,
-  "workspaces": ["backend"],
+  "type": "module",
+  "workspaces": [
+    "backend"
+  ],
   "dependencies": {
     "zod": "^3.25.76"
   }
