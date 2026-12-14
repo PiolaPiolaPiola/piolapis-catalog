@@ -1,0 +1,23 @@
+:root {
+  --color-primary: #2e5bff;
+  --color-primary-dark: #1d3fb3;
+  --color-background: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-text: #1b1f2a;
+  --color-text-muted: #5b6272;
+  --color-border: #dfe3ec;
+  --color-danger: #d32f2f;
+  --color-success: #2e7d32;
+  --spacing-unit: 8px;
+  --radius: 10px;
+  --font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* Method colors used by MethodChip */
+:root {
+  --method-get: #1e88e5;
+  --method-post: #2e7d32;
+  --method-put: #ef6c00;
+  --method-patch: #6a1b9a;
+  --method-delete: #c62828;
+}

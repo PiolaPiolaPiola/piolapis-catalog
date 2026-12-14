@@ -1,0 +1,63 @@
+openapi: 3.1.0
+info:
+  title: Payments demo API
+  version: 1.0.0
+  description: Small demo contract used to test the PiolAPIs Catalog flow.
+  contact:
+    name: Demo team
+servers:
+  - url: https://api.example.com/v1
+paths:
+  /payments:
+    get:
+      summary: List payments
+      description: Returns payments, paginated.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, paid, refunded]
+      responses:
+        "200":
+          description: A list of payments
+    post:
+      summary: Create a payment
+      description: Creates a payment for an order.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount, currency]
+              properties:
+                amount:
+                  type: number
+                currency:
+                  type: string
+      responses:
+        "201":
+          description: Payment created
+        "400":
+          description: Invalid payment data
+  /payments/{paymentId}:
+    parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get a payment
+      responses:
+        "200":
+          description: The payment
+        "404":
+          description: Payment not found
+    delete:
+      summary: Delete a payment
+      responses:
+        "204":
+          description: Payment deleted
