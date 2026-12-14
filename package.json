@@ -1,0 +1,8 @@
+{
+  "name": "piolapis-catalog",
+  "private": true,
+  "workspaces": ["backend"],
+  "dependencies": {
+    "zod": "^3.25.76"
+  }
+}
