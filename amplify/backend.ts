@@ -53,7 +53,20 @@ fn.role?.addManagedPolicy(
   iam.ManagedPolicy.fromAwsManagedPolicyName('service-role/AWSLambdaVPCAccessExecutionRole')
 );
 
-// Bedrock access for the AI audit (added in the next iteration).
+// Lambda runs in private subnets without NAT: Bedrock needs an interface VPC endpoint.
+// It has a monthly cost, so it is created only when ENABLE_BEDROCK_VPC_ENDPOINT=true.
+if (process.env.ENABLE_BEDROCK_VPC_ENDPOINT === 'true') {
+  lambdaSecurityGroup.addIngressRule(lambdaSecurityGroup, ec2.Port.tcp(443), 'HTTPS inside the Lambda security group');
+  new ec2.InterfaceVpcEndpoint(apiStack, 'BedrockRuntimeEndpoint', {
+    vpc,
+    service: new ec2.InterfaceVpcEndpointService(`com.amazonaws.${Stack.of(apiStack).region}.bedrock-runtime`, 443),
+    subnets: { subnetFilters: [ec2.SubnetFilter.byIds(subnetIds)] },
+    securityGroups: [lambdaSecurityGroup],
+    privateDnsEnabled: true,
+  });
+}
+
+// Bedrock access for the AI audit.
 fn.role?.addToPrincipalPolicy(
   new iam.PolicyStatement({
     actions: ['bedrock:InvokeModel', 'bedrock:Converse'],
