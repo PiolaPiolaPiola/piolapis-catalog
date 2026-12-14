@@ -44,7 +44,11 @@ function evaluate(ctx: AuditContext, endpoints: EndpointData[], entityList: Enti
 
 export async function getAudit(apiId: string): Promise<AuditResult> {
   const ctx = await buildContext(apiId);
-  const audit = evaluate(ctx, ctx.endpoints, ctx.entities);
+  return toAuditResult(apiId, evaluate(ctx, ctx.endpoints, ctx.entities));
+}
+
+// Maps a computation to the public shape; shared by single and workspace audits.
+export function toAuditResult(apiId: string, audit: AuditComputation): AuditResult {
   return {
     apiId,
     score: audit.score,

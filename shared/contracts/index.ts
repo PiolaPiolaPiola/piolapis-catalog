@@ -9,3 +9,4 @@ export * from './apis/apis.schemas.js';
 export * from './entities/entities.schemas.js';
 export * from './audit/audit.schemas.js';
 export * from './exports/exports.schemas.js';
+export * from './workspace/workspace.schemas.js';
