@@ -7,6 +7,9 @@ import { pool } from './db/connection.js';
 import { projectsRouter } from './routes/projects.routes.js';
 import { apisRouter } from './routes/apis.routes.js';
 import { endpointsRouter } from './routes/endpoints.routes.js';
+import { standardsRouter } from './routes/standards.routes.js';
+import { auditRouter } from './routes/audit.routes.js';
+import { exportRouter } from './routes/export.routes.js';
 
 const env = getEnv();
 
@@ -80,6 +83,9 @@ export function createApp() {
   app.use('/projects', projectsRouter);
   app.use('/', apisRouter);
   app.use('/', endpointsRouter);
+  app.use('/standards', standardsRouter);
+  app.use('/', auditRouter);
+  app.use('/', exportRouter);
   // app.use('/apis', apisRouter);
   // app.use('/endpoints', endpointsRouter);
 

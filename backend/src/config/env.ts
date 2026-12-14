@@ -11,6 +11,9 @@ const envSchema = z.object({
   DATABASE_SSL: z.enum(['true', 'false']).default('false'),
   FRONTEND_URL: z.string().url('Invalid frontend URL').default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  AWS_REGION: z.string().default('us-east-2'),
+  BEDROCK_MODEL_ID: z.string().default('us.amazon.nova-lite-v1:0'),
+  AI_DAILY_LIMIT: z.coerce.number().int().positive().default(150),
 });
 
 export type Env = z.infer<typeof envSchema>;
