@@ -26,3 +26,7 @@ export const endpointDetailSchema = endpointSummarySchema.extend({
 export type EndpointListQuery = z.infer<typeof endpointListQuerySchema>;
 export type EndpointSummary = z.infer<typeof endpointSummarySchema>;
 export type EndpointDetail = z.infer<typeof endpointDetailSchema>;
+
+export const endpointIdParamSchema = z.object({
+  endpointId: z.string().uuid('El identificador no es válido'),
+});

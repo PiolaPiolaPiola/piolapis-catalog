@@ -22,3 +22,11 @@ export const apiSchema = z.object({
 
 export type RegisterApiInput = z.infer<typeof registerApiSchema>;
 export type Api = z.infer<typeof apiSchema>;
+
+export const projectIdParamSchema = z.object({
+  projectId: z.string().uuid('El identificador no es válido'),
+});
+
+export const apiIdParamSchema = z.object({
+  apiId: z.string().uuid('El identificador no es válido'),
+});
