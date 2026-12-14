@@ -6,6 +6,8 @@ import ProjectsPage from './pages/ProjectsPage';
 import ApisPage from './pages/ApisPage';
 import EndpointsPage from './pages/EndpointsPage';
 import EndpointDetailPanel from './pages/EndpointDetailPanel';
+import StandardsPage from './pages/StandardsPage';
+import AuditPage from './pages/AuditPage';
 
 export default function App() {
   return (
@@ -15,6 +17,8 @@ export default function App() {
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:projectId/apis" element={<ApisPage />} />
         <Route path="/projects/:projectId/apis/:apiId/endpoints" element={<EndpointsPage />} />
+        <Route path="/standards" element={<StandardsPage />} />
+        <Route path="/projects/:projectId/apis/:apiId/audit" element={<AuditPage />} />
         <Route path="/endpoints/:endpointId" element={<EndpointDetailPanel />} />
         <Route path="*" element={<Typography>{T.common.empty}</Typography>} />
       </Route>

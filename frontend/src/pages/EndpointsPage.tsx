@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
-import { Link, Pagination, Stack, TextField, Typography } from '@mui/material';
+import { Button, Link, Pagination, Stack, TextField, Typography } from '@mui/material';
+import { TA } from '../constants/texts-audit';
 import { T } from '../constants/texts';
 import { useEndpoints } from '../hooks/useEndpoints';
 import ErrorAlert from '../components/ErrorAlert';
@@ -29,9 +30,12 @@ export default function EndpointsPage() {
       <Link component={RouterLink} to={`/projects/${projectId}/apis`} underline="hover">
         {T.common.back}
       </Link>
-      <Typography variant="h4" sx={{ my: 2 }}>
-        {T.endpoints.title}
-      </Typography>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ my: 2 }}>
+        <Typography variant="h4">{T.endpoints.title}</Typography>
+        <Button variant="outlined" component={RouterLink} to={`/projects/${projectId}/apis/${apiId}/audit`}>
+          {TA.nav.audit}
+        </Button>
+      </Stack>
 
       <TextField
         fullWidth

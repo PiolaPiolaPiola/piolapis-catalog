@@ -1,6 +1,7 @@
 import { Link as RouterLink, Outlet } from 'react-router-dom';
 import { AppBar, Box, Button, Container, Toolbar, Typography } from '@mui/material';
 import { T } from '../constants/texts';
+import { TA } from '../constants/texts-audit';
 
 export default function AppLayout() {
   return (
@@ -11,6 +12,9 @@ export default function AppLayout() {
           <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontFamily: 'var(--font-heading)' }}>
             {T.app.name}
           </Typography>
+          <Button color="inherit" component={RouterLink} to="/standards" sx={{ fontWeight: 800 }}>
+            {TA.nav.standards}
+          </Button>
           <Button color="inherit" component={RouterLink} to="/projects" sx={{ fontWeight: 800 }}>
             {T.app.nav.projects}
           </Button>
