@@ -4,7 +4,7 @@ Catalog and standardization for API contracts. Register OpenAPI documents, brows
 
 Built for the "Hackathon AWS desde Cero" (Código Facilito), challenge 5, "Productividad laboral".
 
-> **Status:** the catalog core (projects, API registration, endpoint browsing) works locally. The AI audit, export and AWS deployment are planned; see [Roadmap](#roadmap).
+> **Status:** projects, API registration, endpoint browsing, standards, the deterministic audit and export work locally. The AI audit calls Amazon Bedrock, but the AWS account currently has a model quota of 0 in us-east-2, so the call returns a clear error until the quota is raised; see [Roadmap](#roadmap).
 
 ## The problem
 
@@ -40,9 +40,9 @@ The hackathon requires AWS services. Their status in this repository:
 
 | Service | Use | Status |
 | --- | --- | --- |
-| Amazon RDS for PostgreSQL | Relational storage for projects, APIs and endpoints | Planned. Local development uses PostgreSQL in Docker |
-| Amazon Bedrock | Semantic audit with the AI adapter (default model `us.amazon.nova-lite-v1:0`) | Planned |
-| AWS Amplify | Hosting for the frontend and the backend | Planned |
+| Amazon RDS for PostgreSQL | Relational storage for projects, APIs, endpoints, standards and the AI daily counter | In use. Local development uses PostgreSQL in Docker |
+| Amazon Bedrock | AI suggestions for audit findings through the Converse API (default model `us.amazon.nova-lite-v1:0`), limited to 150 calls per day | Implemented. Blocked until the account has a non-zero Nova Lite quota in us-east-2 |
+| AWS Amplify | Hosting for the frontend (Amplify Hosting) and the API (Amplify Gen 2: Lambda and API Gateway inside the VPC) | Frontend live. Backend deployed with an Amplify sandbox; branch deployment pending |
 
 ## Run it locally
 
@@ -79,6 +79,8 @@ Never commit `.env` files. The `.gitignore` already excludes them.
 
 ## Demo flow
 
+After registering an API, open **Auditoría** from its endpoints page to see the score and findings, export it as OpenAPI or Postman, and use **Estándares** to change the rules.
+
 1. Open the frontend and create a project.
 2. Open the project and register an API: upload `docs/examples/demo-openapi.yaml`, or paste its content, then save.
 3. Open the API to see its endpoints. Search by path or summary.
@@ -111,10 +113,11 @@ docs/           project notes and examples
 
 ## Roadmap
 
-- AI audit on Amazon Bedrock, with a daily query limit and a free fallback model.
+- Request a Nova Lite quota increase in Service Quotas, then test the AI suggestions. A free fallback model (Groq or OpenRouter) is planned for when the daily limit is reached.
 - Standards configuration and scoring.
 - Export to OpenAPI, Postman and an integration guide.
-- Deployment on AWS Amplify with Amazon RDS.
+- Deploy the backend as an Amplify branch instead of a personal sandbox, and move the database credentials to AWS Secrets Manager.
+- Entities module (DDL, Mermaid and DBML parsing) and applying suggested patches from the audit.
 
 ## Team
 
