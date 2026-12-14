@@ -1,0 +1,45 @@
+// Thin fetch wrapper. All business rules live in the backend; this module only moves JSON.
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+
+export class ApiError extends Error {
+  constructor(message, code, status) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+async function request(method, path, body) {
+  const init = { method, headers: {} };
+  if (body !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+  let res;
+  try {
+    res = await fetch(`${BASE_URL}${path}`, init);
+  } catch {
+    throw new ApiError('No pudimos conectarnos con el servidor. Revisa que esté encendido.', 'NETWORK_ERROR', 0);
+  }
+  if (res.status === 204) return null;
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new ApiError(
+      json?.error?.message ?? 'No pudimos completar la acción. Intenta de nuevo.',
+      json?.error?.code ?? 'HTTP_ERROR',
+      res.status,
+    );
+  }
+  if (!json || !('data' in json)) {
+    throw new ApiError('El servidor respondió algo inesperado. Revisa la URL de la API.', 'BAD_RESPONSE', res.status);
+  }
+  return json.data;
+}
+
+export const http = {
+  get: (path) => request('GET', path),
+  post: (path, body) => request('POST', path, body),
+  put: (path, body) => request('PUT', path, body),
+  del: (path) => request('DELETE', path),
+};
