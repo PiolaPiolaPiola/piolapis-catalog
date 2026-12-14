@@ -58,7 +58,7 @@ export default function RegisterApiModal({ open, onClose, onRegister }: Props) {
             multiline
             minRows={12}
             fullWidth
-            slotProps={{ input: { sx: { fontFamily: 'monospace', fontSize: 13 } } }}
+            InputProps={{ sx: { fontFamily: 'monospace', fontSize: 13 } }}
           />
         </Stack>
       </DialogContent>
