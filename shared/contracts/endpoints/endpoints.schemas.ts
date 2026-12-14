@@ -1,32 +1,59 @@
 import { z } from 'zod';
+import { CASINGS, FIELD_TYPES, HTTP_METHODS } from '../domain/constants.js';
 
-export const endpointListQuerySchema = z.object({
-  search: z.string().trim().max(200).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+export const fieldTypeSchema = z.enum(FIELD_TYPES);
+
+export const pathParamSchema = z.object({
+  name: z.string().min(1).max(80),
+  type: fieldTypeSchema,
+  required: z.boolean(),
 });
 
-export const endpointSummarySchema = z.object({
+export const queryParamSchema = z.object({
+  name: z.string().trim().min(1, 'El query param necesita un nombre').max(80),
+  type: fieldTypeSchema,
+  required: z.boolean(),
+  example: z.union([z.string(), z.number(), z.boolean()]).optional(),
+});
+
+// Normalized endpoint: the only shape the audit, patches and exports understand.
+export const endpointSchema = z.object({
   id: z.string().uuid(),
-  apiId: z.string().uuid(),
-  method: z.string(),
+  method: z.enum(HTTP_METHODS),
   path: z.string(),
-  summary: z.string().nullable(),
-  parameterCount: z.number().int(),
-  hasRequestBody: z.boolean(),
+  summary: z.string(),
+  headers: z.array(z.string()),
+  status: z.number().int(),
+  envelope: z.array(z.string()),
+  errorCodes: z.array(z.string()),
+  nestedCreate: z.boolean(),
+  casing: z.enum(CASINGS),
+  body: z.unknown().nullable(),
+  response: z.unknown().nullable(),
+  pathParams: z.array(pathParamSchema),
+  queryParams: z.array(queryParamSchema),
 });
 
-export const endpointDetailSchema = endpointSummarySchema.extend({
-  description: z.string().nullable(),
-  parameters: z.array(z.unknown()),
-  requestBody: z.unknown().nullable(),
-  responses: z.record(z.string(), z.unknown()),
+// What the "Nuevo endpoint" and Data-First forms send. The path is relative to the API prefix.
+export const endpointDraftSchema = z.object({
+  method: z.enum(HTTP_METHODS),
+  path: z.string().max(300),
+  summary: z.string().trim().max(200),
+  status: z.number().int().min(100).max(599),
+  reqEntity: z.string().max(120),
+  reqFields: z.array(z.string()).max(200),
+  resEntity: z.string().max(120),
+  resFields: z.array(z.string()).max(200),
+  pathParams: z.array(pathParamSchema).max(20),
+  queryParams: z.array(queryParamSchema).max(50),
 });
 
-export type EndpointListQuery = z.infer<typeof endpointListQuerySchema>;
-export type EndpointSummary = z.infer<typeof endpointSummarySchema>;
-export type EndpointDetail = z.infer<typeof endpointDetailSchema>;
-
-export const endpointIdParamSchema = z.object({
-  endpointId: z.string().uuid('El identificador no es válido'),
+export const previewEndpointSchema = z.object({
+  draft: endpointDraftSchema,
+  format: z.enum(['openapi', 'postman', 'guide']),
 });
+
+export type Endpoint = z.infer<typeof endpointSchema>;
+export type EndpointDraft = z.infer<typeof endpointDraftSchema>;
+export type PathParam = z.infer<typeof pathParamSchema>;
+export type QueryParam = z.infer<typeof queryParamSchema>;
