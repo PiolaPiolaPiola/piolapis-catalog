@@ -49,7 +49,7 @@ Request path: the frontend loads a project with one call (`GET /projects/:id/wor
 | **AWS Amplify Hosting** | Serves the React frontend from a Git branch | Live: https://piolapis-catalog.amplify.app |
 | **AWS Amplify Gen 2 + Lambda** | Runs the Express API as one Lambda function (`serverless-http`) | Deployed from a sandbox; branch deployment pending |
 | **Amazon API Gateway** | Public HTTPS entry point that proxies every path to the Lambda | Created by the Amplify backend definition |
-| **Amazon RDS for PostgreSQL** | Relational storage for projects, APIs, endpoints, standards, entities and the AI daily counter | Provisioned; migrations 004–008 pending (see below) |
+| **Amazon RDS for PostgreSQL** | Relational storage for projects, APIs, endpoints, standards, entities and the AI daily counter | Provisioned; migrations 004–009 pending (see below) |
 | **Amazon Bedrock** | AI suggestions for audit findings through the Converse API, model `us.amazon.nova-lite-v1:0`, limited to 150 calls per day | Implemented. Blocked: the account has a quota of 0 for Nova Lite in us-east-2 |
 | **Amazon VPC** | Places the Lambda next to RDS and restricts database access to it | In use |
 
@@ -142,7 +142,7 @@ The backend keeps domain logic in `src/domain` (audit rules, parsers, exporters)
 ## Status and next steps
 
 - Done: projects, standards, API registration (contract and data first), endpoint editing, audit with fixes, entities, exports, workspace endpoint, Spanish error messages.
-- Pending before the final deploy: apply migrations 004–008 to RDS (007 drops legacy OpenAPI columns, so it needs a backup first), run the seed if the demo should start with data, and set `VITE_API_BASE_URL` and `FRONTEND_URL` in the Amplify environment.
+- Pending before the final deploy: apply migrations 004–009 to RDS (007 drops legacy OpenAPI columns, so it needs a backup first), run the seed if the demo should start with data, and set `VITE_API_BASE_URL` and `FRONTEND_URL` in the Amplify environment.
 - Pending for AI: Bedrock quota for Nova Lite in us-east-2. The Lambda also needs the Bedrock VPC endpoint (`ENABLE_BEDROCK_VPC_ENDPOINT=true`) because it runs in private subnets without NAT.
 - Security follow-ups: move `DATABASE_URL` from the Lambda environment to AWS Secrets Manager, and scope the Bedrock IAM permissions to the model ARN.
 
