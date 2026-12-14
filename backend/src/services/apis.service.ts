@@ -7,7 +7,8 @@ import type { Api, PaginationMeta, RegisterApiInput } from '../../../shared/cont
 
 type ApiRow = typeof projectsApis.$inferSelect;
 
-const endpointCountSql = sql<number>`(select count(*)::int from ${projectsEndpoints} where ${projectsEndpoints.apiId} = ${projectsApis.id})`;
+// Qualified table names: unqualified columns inside the subquery would bind to the inner table.
+const endpointCountSql = sql<number>`(select count(*)::int from projects_endpoints as pe where pe.api_id = projects_apis.id)`;
 
 function toApi(row: ApiRow, endpointCount: number): Api {
   return {

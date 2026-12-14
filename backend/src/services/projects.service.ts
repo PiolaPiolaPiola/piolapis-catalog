@@ -1,12 +1,13 @@
 import { desc, eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection.js';
-import { projects, projectsApis } from '../db/schema/index.js';
+import { projects } from '../db/schema/index.js';
 import { AppError } from '../middleware/error-handler.js';
 import type { CreateProjectInput, PaginationMeta, Project } from '../../../shared/contracts/index.js';
 
 type ProjectRow = typeof projects.$inferSelect;
 
-const apiCountSql = sql<number>`(select count(*)::int from ${projectsApis} where ${projectsApis.projectId} = ${projects.id})`;
+// Qualified table names: unqualified columns inside the subquery would bind to the inner table.
+const apiCountSql = sql<number>`(select count(*)::int from projects_apis as pa where pa.project_id = projects.id)`;
 
 function toProject(row: ProjectRow, apiCount: number): Project {
   return {
