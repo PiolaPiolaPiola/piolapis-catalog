@@ -3,6 +3,7 @@ import cors from 'cors';
 import { v4 as uuidv4 } from 'uuid';
 import { getEnv } from './config/env.js';
 import { errorHandler } from './middleware/error-handler.js';
+import { pool } from './db/connection.js';
 import { projectsRouter } from './routes/projects.routes.js';
 import { apisRouter } from './routes/apis.routes.js';
 import { endpointsRouter } from './routes/endpoints.routes.js';
@@ -54,16 +55,24 @@ export function createApp() {
   });
 
   // Routes: Ready check (health + dependencies)
-  app.get('/ready', async (req: Request, res: Response, next: NextFunction) => {
+  // Routes: Ready check (API and database)
+  app.get('/ready', async (req: Request, res: Response) => {
     try {
-      // TODO: Check database connection here when DB is ready
+      await pool.query('SELECT 1');
       res.json({
         status: 'ready',
+        database: 'ok',
         timestamp: new Date().toISOString(),
         requestId: req.id,
       });
-    } catch (error) {
-      next(error);
+    } catch {
+      res.status(503).json({
+        error: {
+          code: 'DATABASE_UNAVAILABLE',
+          message: 'La base de datos no está disponible.',
+          requestId: req.id,
+        },
+      });
     }
   });
 

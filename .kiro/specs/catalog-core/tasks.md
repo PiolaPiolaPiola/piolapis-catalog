@@ -7,10 +7,10 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
 **Commits:** One per task. Use `feat(scope): description (REQ-X)` format with requirement reference.
 
 **Demo Flow Checklist After Each Task:**
-- [ ] `npm run dev` starts without errors
-- [ ] Frontend loads at http://localhost:5173 without 404s
-- [ ] Backend API responds at http://localhost:3000
-- [ ] No console warnings or red errors
+- [x] `npm run dev` starts without errors
+- [x] Frontend loads at http://localhost:5173 without 404s
+- [x] Backend API responds at http://localhost:3000
+- [x] No console warnings or red errors
 
 ---
 
@@ -21,7 +21,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Confirm `git branch --show-current` returns `feat/catalog-core`
   - All later commits go to this branch. Never commit to `master`.
 
-- [ ] 1 Backend Setup: Express, TypeScript, Environment
+- [x] 1 Backend Setup: Express, TypeScript, Environment
   - Initialize Node.js backend with Express and TypeScript
   - Set up environment validation with zod (`src/config/env.ts`)
   - Configure CORS, body parsing, request logging middleware
@@ -29,14 +29,14 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Add health check endpoint `GET /health` (no auth required)
   - **Commit:** `feat(backend): setup express server with middleware`
 
-- [ ] 2 Database: PostgreSQL Connection and Drizzle ORM
+- [x] 2 Database: PostgreSQL Connection and Drizzle ORM
   - Install Drizzle ORM and PostgreSQL adapter
   - Create `src/db/connection.ts` for Drizzle client
   - Set up `drizzle.config.ts` for migrations
   - Create `src/db/migrations/` folder and first migration placeholder
   - **Commit:** `feat(database): setup drizzle orm and postgres connection`
 
-- [ ] 3 Shared Contracts: Zod Schemas for All Endpoints
+- [x] 3 Shared Contracts: Zod Schemas for All Endpoints
   - Create `shared/contracts/` folder structure
   - Implement `common/errors.schemas.ts` with API error shape
   - Implement `common/pagination.schemas.ts`
@@ -46,7 +46,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Create `shared/contracts/index.ts` with re-exports
   - **Commit:** `feat(contracts): define zod schemas for all endpoints (REQ-7)`
 
-- [ ] 4 Database Schema: Create Projects, APIs, Endpoints Tables
+- [x] 4 Database Schema: Create Projects, APIs, Endpoints Tables
   - Create `src/db/schema/projects.ts` with Drizzle table definitions
   - Create `src/db/schema/apis.ts` with projects_apis table
   - Create `src/db/schema/endpoints.ts` with projects_endpoints table
@@ -57,7 +57,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
     - `003_create_endpoints.sql`
   - **Commit:** `feat(database): create projects, apis, endpoints tables (REQ-4)`
 
-- [ ] 4a Database Migration Scripts (runs right after task 4)
+- [x] 4a Database Migration Scripts (runs right after task 4)
   - Create `npm run db:migrate` script in `backend/package.json`:
     - Runs Drizzle migrations from `src/db/migrations/`
     - Runs sequentially, tracks applied migrations
@@ -67,14 +67,14 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Verify migrations work on a fresh database
   - **Commit:** `feat(database): add migration scripts and documentation (REQ-4)`
 
-- [ ] 5 Backend: Validation Middleware and Error Handler
+- [x] 5 Backend: Validation Middleware and Error Handler
   - Create `src/middleware/validation.ts` to validate requests with zod
   - Create `src/middleware/error-handler.ts` to catch and format errors
   - Register both in Express app (`src/app.ts`)
   - Ensure all error responses follow standard shape with `requestId`
   - **Commit:** `feat(backend): add zod validation and error handling middleware (REQ-5)`
 
-- [ ] 6 Backend: Projects Routes and Controller
+- [x] 6 Backend: Projects Routes and Controller
   - Create `src/routes/projects.routes.ts` with:
     - `POST /projects` (create)
     - `GET /projects` (list with pagination)
@@ -86,7 +86,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Test manually with curl or Postman
   - **Commit:** `feat(projects): implement create, list, delete endpoints (REQ-1)`
 
-- [ ] 7 Backend: OpenAPI Parser Utility
+- [x] 7 Backend: OpenAPI Parser Utility
   - Create `src/utils/openapi-parser.ts` with function:
     - `parseOpenApiDocument(content: string): { name, version, owner?, basePath, endpoints }`
   - Parse JSON/YAML OpenAPI 3.0 or 3.1
@@ -96,7 +96,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Handle errors gracefully (invalid JSON, unsupported version, missing fields)
   - **Commit:** `feat(utils): implement openapi parser for contract extraction (REQ-2)`
 
-- [ ] 8 Backend: APIs Routes and Controller (Register, List)
+- [x] 8 Backend: APIs Routes and Controller (Register, List)
   - Create `src/routes/apis.routes.ts` with:
     - `POST /projects/:projectId/apis` (register API with OpenAPI)
     - `GET /projects/:projectId/apis` (list APIs in project)
@@ -111,7 +111,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - **Demo step 1 works:** Register an API
   - **Commit:** `feat(apis): implement register and list endpoints (REQ-2)`
 
-- [ ] 9 Backend: Endpoints Routes and Controller (List, Detail)
+- [x] 9 Backend: Endpoints Routes and Controller (List, Detail)
   - Create `src/routes/endpoints.routes.ts` with:
     - `GET /apis/:apiId/endpoints` (list endpoints, support search and pagination)
     - `GET /endpoints/:endpointId` (get one endpoint with full details)
@@ -123,7 +123,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - **Demo step 2 works:** View endpoints
   - **Commit:** `feat(endpoints): implement list and detail endpoints (REQ-3)`
 
-- [ ] 10 Frontend: Vite Project Setup and MUI Theme
+- [x] 10 Frontend: Vite Project Setup and MUI Theme
   - Initialize frontend with `npm create vite -- --template react-ts`
   - Install MUI: `@mui/material @emotion/react @emotion/styled`
   - Install other deps: `axios react-router-dom react-hook-form zod`
@@ -133,7 +133,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Set up routing in `src/App.tsx` (placeholder routes)
   - **Commit:** `feat(frontend): initialize vite react project with mui theme`
 
-- [ ] 11 Frontend: Spanish UI Constants
+- [x] 11 Frontend: Spanish UI Constants
   - Create `src/constants/texts.ts` with all user-facing text in Spanish
   - Include keys for:
     - Project management (create, list, select, delete)
@@ -143,7 +143,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Export as single `T` object for use throughout app
   - **Commit:** `feat(frontend): add spanish ui constants (REQ-6)`
 
-- [ ] 12 Frontend: API Client Services
+- [x] 12 Frontend: API Client Services
   - Create `src/services/api-client.ts` with axios instance:
     - Base URL from env (`VITE_API_BASE_URL` or localhost:3000)
     - Request/response interceptors for logging
@@ -157,7 +157,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - All services use types from `shared/contracts/`
   - **Commit:** `feat(frontend): implement api client services (REQ-6)`
 
-- [ ] 13 Frontend: Custom Hooks for Data Fetching
+- [x] 13 Frontend: Custom Hooks for Data Fetching
   - Create `src/hooks/useProjects.ts`: fetch projects, create, delete
   - Create `src/hooks/useApis.ts`: fetch APIs for a project, register new
   - Create `src/hooks/useEndpoints.ts`: fetch endpoints for an API, search
@@ -165,7 +165,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Each hook includes functions to trigger API calls
   - **Commit:** `feat(frontend): implement custom hooks for data fetching`
 
-- [ ] 14 Frontend: Projects View (List, Create, Select)
+- [x] 14 Frontend: Projects View (List, Create, Select)
   - Create `src/pages/ProjectsPage.tsx`:
     - Display list of projects with name, API count, creation date
     - "Create Project" button opens modal
@@ -177,7 +177,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - **Demo works:** Select or create project
   - **Commit:** `feat(frontend): implement projects list and creation (REQ-1)`
 
-- [ ] 15 Frontend: API Registration Flow (Upload/Paste OpenAPI, Confirm Metadata)
+- [x] 15 Frontend: API Registration Flow (Upload/Paste OpenAPI, Confirm Metadata)
   - Create `src/pages/RegisterApiModal.tsx` (modal or page):
     - File upload input (accept .json, .yaml, .yml)
     - Or: "Paste JSON/YAML" textarea
@@ -196,7 +196,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - **Demo works:** Register an API
   - **Commit:** `feat(frontend): implement api registration flow (REQ-2)`
 
-- [ ] 16 Frontend: APIs List View (Show Registered APIs)
+- [x] 16 Frontend: APIs List View (Show Registered APIs)
   - Create `src/pages/ApisPage.tsx`:
     - Display list of APIs in selected project
     - Each API card shows: name, version, owner, endpoint count, creation date
@@ -207,7 +207,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Support delete with confirmation
   - **Commit:** `feat(frontend): implement apis list view (REQ-2)`
 
-- [ ] 17 Frontend: Endpoints Table (List Endpoints with Search)
+- [x] 17 Frontend: Endpoints Table (List Endpoints with Search)
   - Create `src/pages/EndpointsPage.tsx`:
     - Display table of endpoints for selected API
     - Columns: method (color-coded), path, summary, parameters count, request body (yes/no)
@@ -220,7 +220,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - **Demo works:** View endpoints list
   - **Commit:** `feat(frontend): implement endpoints table with search (REQ-3)`
 
-- [ ] 18 Frontend: Endpoint Detail View (Full Contract)
+- [x] 18 Frontend: Endpoint Detail View (Full Contract)
   - Create `src/pages/EndpointDetailPanel.tsx` (side panel or modal):
     - Display full endpoint contract:
       - Method + path
@@ -238,7 +238,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - **Demo works:** View endpoint details
   - **Commit:** `feat(frontend): implement endpoint detail view with schema viewer (REQ-3)`
 
-- [ ] 19 Frontend: Routing and Navigation
+- [x] 19 Frontend: Routing and Navigation
   - Set up React Router in `src/App.tsx`:
     - Route `/projects` → ProjectsPage
     - Route `/projects/:projectId/apis` → ApisPage
@@ -251,14 +251,14 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Persist selected project in component state (or URL param)
   - **Commit:** `feat(frontend): setup react router and navigation`
 
-- [ ] 20 Frontend: Error and Loading UI Components
+- [x] 20 Frontend: Error and Loading UI Components
   - Create `src/components/ErrorAlert.tsx`: display error messages with code and details
   - Create `src/components/LoadingSpinner.tsx`: centered spinner
   - Create `src/components/ConfirmDialog.tsx`: confirm before delete
   - Use in all pages/components for consistency
   - **Commit:** `feat(frontend): add error and loading ui components`
 
-- [ ] 21 Integration Test: Register API → View Endpoints (Full Demo Flow)
+- [x] 21 Integration Test: Register API → View Endpoints (Full Demo Flow)
   - Start backend: `npm run dev` in backend folder
   - Start frontend: `npm run dev` in frontend folder
   - Manually test full flow:
@@ -272,7 +272,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Verify all data persists across page reloads
   - **Commit:** `feat(demo): full integration test of register and browse flow (REQ-8)`
 
-- [ ] 22 Documentation: README for Hackathon Submission
+- [x] 22 Documentation: README for Hackathon Submission
   - Create `README.md` in repo root with:
     - **Problem:** API contract standardization and audit
     - **Solution:** One-line description of catalog-core scope
@@ -290,7 +290,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
     - `VITE_API_BASE_URL` (frontend)
   - **Commit:** `docs: add readme and env.example for hackathon submission`
 
-- [ ] 24 Environment Variables and Configuration
+- [x] 24 Environment Variables and Configuration
   - Create `backend/.env.example` with:
     - `DATABASE_URL=postgresql://user:pass@localhost:5432/catalog`
     - `NODE_ENV=development`
@@ -301,7 +301,7 @@ This is a **delivery plan** for the hackathon demo scope: projects, API registra
   - Create `backend/src/config/env.ts` to validate env at startup
   - **Commit:** `feat(config): add environment variables and validation`
 
-- [ ] 25 Final Demo Verification
+- [x] 25 Final Demo Verification
   - Confirm demo flow works end-to-end without errors
   - Verify no console warnings
   - Test on fresh database (drop and recreate)
