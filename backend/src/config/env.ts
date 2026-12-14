@@ -10,6 +10,8 @@ const envSchema = z.object({
   // true enables TLS with the Amazon RDS CA (required on AWS, off for local Docker PostgreSQL)
   DATABASE_SSL: z.enum(['true', 'false']).default('false'),
   FRONTEND_URL: z.string().url('Invalid frontend URL').default('http://localhost:5173'),
+  // Connections per process. Lambda runs one request at a time, so it needs very few.
+  DB_POOL_MAX: z.coerce.number().int().positive().default(10),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   AWS_REGION: z.string().default('us-east-2'),
   BEDROCK_MODEL_ID: z.string().default('us.amazon.nova-lite-v1:0'),
