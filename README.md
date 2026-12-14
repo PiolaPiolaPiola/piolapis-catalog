@@ -1,123 +1,150 @@
 # PiolAPIs Catalog
 
-Catalog and standardization for API contracts. Register OpenAPI documents, browse their endpoints, and check them against your team's standards.
+Catalog and standardization for API contracts. Register APIs (from an OpenAPI document or from scratch), browse their endpoints, check them against your team's standards, fix the findings, and export the contract as OpenAPI, Postman or a cURL guide.
 
 Built for the "Hackathon AWS desde Cero" (Código Facilito), challenge 5, "Productividad laboral".
 
-> **Status:** projects, API registration, endpoint browsing, standards, the deterministic audit and export work locally. The AI audit calls Amazon Bedrock, but the AWS account currently has a model quota of 0 in us-east-2, so the call returns a clear error until the quota is raised; see [Roadmap](#roadmap).
-
 ## The problem
 
-Teams publish APIs with inconsistent contracts: different pagination, error shapes, naming and missing documentation. Finding and comparing them is manual work.
+Teams publish APIs with inconsistent contracts: different pagination, error shapes, naming and missing documentation. Reviewing them by hand is slow, and the same mistakes repeat across services.
 
-## The solution (current scope)
+## The solution
 
-- **Projects** group the APIs of one product.
-- **API registration** parses an OpenAPI 3.0 or 3.1 document (JSON or YAML) and stores its metadata and endpoints.
-- **Endpoint browsing** lists endpoints with search and pagination, and shows the full contract: parameters, request body and responses.
+- **Projects** group the APIs of one product and their shared rules.
+- **Standards** define the rules once per project: route prefix, pagination, required headers, response envelope, casing and error codes.
+- **Catalog** registers APIs in two ways: *contract-first* (paste or upload an OpenAPI 3.x document in JSON or YAML) or *data-first* (define endpoints in the UI).
+- **Audit** scores each API deterministically against the standards and the team's ADRs, lists findings and applies one-click fixes. Optional AI suggestions come from Amazon Bedrock.
+- **Entities** keep a data dictionary, imported from SQL DDL, Mermaid ER or DBML, and the audit checks that contract fields match it.
+- **Export** generates OpenAPI (YAML or JSON), a Postman collection and a cURL guide.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  UI[React + MUI frontend] -->|REST JSON| API[Express API]
-  API --> VAL[zod validation]
-  API --> PARSER[OpenAPI parser]
-  API --> ORM[Drizzle ORM]
-  ORM --> DB[(PostgreSQL)]
-  CONTRACTS[shared/contracts zod schemas] -. used by .-> UI
-  CONTRACTS -. used by .-> API
+  U[User browser] -->|HTTPS| FE[Amplify Hosting: React + MUI]
+  FE -->|REST JSON| APIGW[Amazon API Gateway]
+  APIGW --> L[AWS Lambda: Express API]
+  L -->|SQL inside the VPC| RDS[(Amazon RDS PostgreSQL)]
+  L -->|Converse API| BR[Amazon Bedrock: Nova Lite]
+  subgraph Shared
+    C[shared/contracts: zod schemas]
+  end
+  FE -. imports .-> C
+  L -. imports .-> C
 ```
 
-- `frontend/`: React, TypeScript (Vite), MUI, React Router, Axios, React Hook Form.
-- `backend/`: Node.js, TypeScript, Express, zod, Drizzle ORM.
-- `shared/contracts/`: zod schemas used by both sides, so the request and response shapes are defined once.
-- `docs/`: project configuration, hackathon notes and examples. `docs/mockup/` is a local reference and is not committed.
+| Part | Technology |
+| --- | --- |
+| Frontend | React 19, Vite, MUI 7, lucide-react |
+| Backend | Node.js 22, Express 4, TypeScript, zod, Drizzle ORM, pg |
+| Shared contracts | zod schemas in `shared/contracts`, used by both sides |
+| Infrastructure | Amplify Gen 2 (Lambda, API Gateway, VPC wiring in `amplify/backend.ts`) |
+
+Request path: the frontend loads a project with one call (`GET /projects/:id/workspace`), which returns the standards, entities, APIs and their audits in a fixed number of queries. Writes return the new state and the screen reloads that workspace.
 
 ## AWS services
 
-The hackathon requires AWS services. Their status in this repository:
-
-| Service | Use | Status |
+| Service | Use in this project | Status |
 | --- | --- | --- |
-| Amazon RDS for PostgreSQL | Relational storage for projects, APIs, endpoints, standards and the AI daily counter | In use. Local development uses PostgreSQL in Docker |
-| Amazon Bedrock | AI suggestions for audit findings through the Converse API (default model `us.amazon.nova-lite-v1:0`), limited to 150 calls per day | Implemented. Blocked until the account has a non-zero Nova Lite quota in us-east-2 |
-| AWS Amplify | Hosting for the frontend (Amplify Hosting) and the API (Amplify Gen 2: Lambda and API Gateway inside the VPC) | Frontend live. Backend deployed with an Amplify sandbox; branch deployment pending |
+| **AWS Amplify Hosting** | Serves the React frontend from a Git branch | Live: https://piolapis-catalog.amplify.app |
+| **AWS Amplify Gen 2 + Lambda** | Runs the Express API as one Lambda function (`serverless-http`) | Deployed from a sandbox; branch deployment pending |
+| **Amazon API Gateway** | Public HTTPS entry point that proxies every path to the Lambda | Created by the Amplify backend definition |
+| **Amazon RDS for PostgreSQL** | Relational storage for projects, APIs, endpoints, standards, entities and the AI daily counter | Provisioned; migrations 004–008 pending (see below) |
+| **Amazon Bedrock** | AI suggestions for audit findings through the Converse API, model `us.amazon.nova-lite-v1:0`, limited to 150 calls per day | Implemented. Blocked: the account has a quota of 0 for Nova Lite in us-east-2 |
+| **Amazon VPC** | Places the Lambda next to RDS and restricts database access to it | In use |
+
+The app returns a clear Spanish message when Bedrock has no quota, so the rest of the audit keeps working without AI.
 
 ## Run it locally
 
-Requirements: Node.js 20 or later, and a PostgreSQL database.
+Requirements: Node.js 22 or later and a PostgreSQL 14+ database (local Docker, a native install or any hosted instance).
 
-```bash
-# 1. Install all workspace dependencies (run from the repository root)
+```powershell
+# 1. Install all workspace dependencies (from the repository root)
 npm install
 
-# 2. Backend configuration: copy the example and set your database URL
-cp backend/.env.example backend/.env   # then edit DATABASE_URL in backend/.env
+# 2. Backend configuration
+Copy-Item backend/.env.example backend/.env   # then set DATABASE_URL
 
-# 3. Create the tables (run before the first start, and after new migrations)
+# 3. Create the tables (before the first start and after new migrations)
 npm run db:migrate -w backend
 
-# 4. Start the API (http://localhost:3000)
+# 4. Optional demo data: projects "Pagos Legacy" and "Core Usuarios v2"
+npm run db:seed -w backend
+
+# 5. Start the API (http://localhost:3000)
 npm run dev -w backend
 
-# 5. In another terminal, start the frontend (http://localhost:5173)
-cp frontend/.env.example frontend/.env
+# 6. In another terminal, start the frontend (http://localhost:5173)
+Copy-Item frontend/.env.example frontend/.env
 npm run dev -w frontend
 ```
 
-Environment variables:
+### Environment variables
 
 | Name | Where | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | backend | PostgreSQL connection string |
-| `PORT` | backend | API port (default 3000) |
+| `DATABASE_SSL` | backend | `true` on RDS (uses the Amazon RDS CA bundle), `false` locally |
+| `DB_POOL_MAX` | backend | Connections per process (default 10; the Lambda uses 2) |
 | `FRONTEND_URL` | backend | Origin allowed by CORS (default `http://localhost:5173`) |
+| `AI_DAILY_LIMIT` | backend | Bedrock calls per day, shared by the whole app (default 150) |
+| `BEDROCK_MODEL_ID` | backend | Model or inference profile (default `us.amazon.nova-lite-v1:0`) |
 | `VITE_API_BASE_URL` | frontend | API base URL (default `http://localhost:3000`) |
 
-Never commit `.env` files. The `.gitignore` already excludes them.
+Never commit `.env` files; `.gitignore` already excludes them.
 
 ## Demo flow
 
-After registering an API, open **Auditoría** from its endpoints page to see the score and findings, export it as OpenAPI or Postman, and use **Estándares** to change the rules.
-
-1. Open the frontend and create a project.
-2. Open the project and register an API: upload `docs/examples/demo-openapi.yaml`, or paste its content, then save.
-3. Open the API to see its endpoints. Search by path or summary.
-4. Open an endpoint to see its parameters, request body and responses.
+1. Open the app and pick a project (or create one).
+2. In **Catálogo**, open an API and browse its endpoints, or register one with **Nueva API**.
+3. In **Estándares**, change a rule and save: every API is re-audited and the toast shows the score change.
+4. In **Auditoría**, apply a fix. The contract changes and the maturity score updates.
+5. In **Entidades**, import a DDL, Mermaid or DBML sample.
+6. In **Exportar**, download the OpenAPI file, the Postman collection or the cURL guide.
 
 ## API overview
 
-All errors share one shape: `{ "error": { "code", "message", "details?", "requestId" } }`. Messages shown to users are in Spanish.
+Successful responses are `{ "data": ... }`. Errors share one shape: `{ "error": { "code", "message", "details?", "requestId" } }`. Messages shown to users are in Spanish.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/health` | Liveness check |
-| GET | `/ready` | Readiness check |
-| POST / GET | `/projects` | Create and list projects (paginated) |
+| GET | `/health`, `/ready` | Liveness and database readiness |
+| GET / POST | `/projects` | List (paginated) and create projects |
 | GET / DELETE | `/projects/:id` | Read or delete a project |
-| POST / GET | `/projects/:projectId/apis` | Register and list APIs (paginated) |
+| GET | `/projects/:projectId/workspace` | Everything one project screen needs, in one call |
+| GET / PUT | `/projects/:projectId/standards` | Read or save the project's rules |
+| GET / POST | `/projects/:projectId/apis` | List (with scores) and register APIs |
 | GET / DELETE | `/apis/:apiId` | Read or delete an API |
-| GET | `/apis/:apiId/endpoints?search=&page=&pageSize=` | List endpoints |
-| GET | `/endpoints/:endpointId` | Full endpoint contract |
+| POST | `/apis/:apiId/endpoints` | Add an endpoint from a draft |
+| POST | `/apis/:apiId/endpoints/preview` | Preview the OpenAPI, Postman or cURL output for a draft |
+| GET | `/apis/:apiId/audit` | Audit result: score, findings, badges |
+| POST | `/apis/:apiId/audit/findings/:findingId/apply` | Apply one finding's fix |
+| POST | `/apis/:apiId/audit/ai` | AI suggestions for the open findings (Bedrock) |
+| GET | `/apis/:apiId/export?format=&openapi=` | Export as OpenAPI, Postman or cURL |
+| GET / POST | `/projects/:projectId/entities` | List and create entities |
+| POST | `/projects/:projectId/entities/import` | Import DDL, Mermaid or DBML |
+| DELETE | `/entities/:entityId` | Delete an entity |
+| POST / DELETE | `/entities/:entityId/fields[/:fieldName]` | Add or remove a field |
 
 ## Project layout
 
 ```
-backend/        Express API, Drizzle schema, SQL migrations
-frontend/       React application
-shared/         zod contracts shared by frontend and backend
-docs/           project notes and examples
-.kiro/          steering rules and specs used to build the project with Kiro
+amplify/        Amplify Gen 2 backend: Lambda, API Gateway, VPC wiring
+backend/        Express API: domain logic, services, routes, Drizzle schema, migrations, seed
+frontend/       React application: api client, features, reusable components, hooks
+shared/         zod contracts used by both sides
+docs/           hackathon notes, demo checklist and examples
 ```
 
-## Roadmap
+The backend keeps domain logic in `src/domain` (audit rules, parsers, exporters) with no I/O, so it can be tested in isolation. Services combine the domain with the database. Routes validate input with the shared zod schemas before the controllers run.
 
-- Request a Nova Lite quota increase in Service Quotas, then test the AI suggestions. A free fallback model (Groq or OpenRouter) is planned for when the daily limit is reached.
-- Standards configuration and scoring.
-- Export to OpenAPI, Postman and an integration guide.
-- Deploy the backend as an Amplify branch instead of a personal sandbox, and move the database credentials to AWS Secrets Manager.
-- Entities module (DDL, Mermaid and DBML parsing) and applying suggested patches from the audit.
+## Status and next steps
+
+- Done: projects, standards, API registration (contract and data first), endpoint editing, audit with fixes, entities, exports, workspace endpoint, Spanish error messages.
+- Pending before the final deploy: apply migrations 004–008 to RDS (007 drops legacy OpenAPI columns, so it needs a backup first), run the seed if the demo should start with data, and set `VITE_API_BASE_URL` and `FRONTEND_URL` in the Amplify environment.
+- Pending for AI: Bedrock quota for Nova Lite in us-east-2. The Lambda also needs the Bedrock VPC endpoint (`ENABLE_BEDROCK_VPC_ENDPOINT=true`) because it runs in private subnets without NAT.
+- Security follow-ups: move `DATABASE_URL` from the Lambda environment to AWS Secrets Manager, and scope the Bedrock IAM permissions to the model ARN.
 
 ## Team
 

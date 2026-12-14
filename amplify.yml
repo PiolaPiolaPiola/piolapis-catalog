@@ -20,13 +20,3 @@ frontend:
   cache:
     paths:
       - .npm/**/*
-routes:
-  "/projects":
-    to: /index.html
-    status: 200
-  "/projects/*":
-    to: /index.html
-    status: 200
-  "/endpoints/*":
-    to: /index.html
-    status: 200
