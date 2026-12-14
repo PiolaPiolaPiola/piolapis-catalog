@@ -20,9 +20,6 @@ export function errorHandler(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _next: NextFunction
 ) {
-  // Log error
-  console.error(`❌ Error [${req.id}]:`, error);
-
   // Zod validation error
   if (error instanceof ZodError) {
     res.status(400).json({
@@ -52,7 +49,8 @@ export function errorHandler(
     return;
   }
 
-  // Generic error
+  // Only unexpected errors are logged; client errors are normal responses.
+  console.error(`❌ Unexpected error [${req.id}]:`, error);
   res.status(500).json({
     error: {
       code: 'INTERNAL_ERROR',
