@@ -67,7 +67,7 @@ export function EntitiesView({ entities, palette, onToast, actions }) {
               <ToggleButton key={k} value={k} sx={{ fontWeight: 800, textTransform: 'none', px: 2 }}>{label}</ToggleButton>
             ))}
           </ToggleButtonGroup>
-          <TextField multiline minRows={8} fullWidth value={text} onChange={(e) => setText(e.target.value)}
+          <TextField multiline rows={8} fullWidth value={text} onChange={(e) => setText(e.target.value)}
             placeholder={KIND_EXAMPLES[kind]} aria-label="Modelo entidad-relación"
             slotProps={{ input: { sx: { fontFamily: 'JetBrains Mono, monospace', fontSize: 13 } } }} />
           {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}

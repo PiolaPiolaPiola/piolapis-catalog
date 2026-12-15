@@ -61,10 +61,13 @@ export function Sidebar({ view, setView, collapsed, projects, activeProjectId, o
 
       <Box sx={{ mt: 'auto', p: 1.5 }}>
         {!collapsed ? (
-          <Panel sx={{ p: 1.75, bgcolor: 'background.default' }}>
+          <Panel sx={{ p: 1.75, bgcolor: palette.soft, borderColor: palette.lime, borderWidth: 2, boxShadow: `0 0 0 4px ${palette.lime}22` }}>
             {/* Solo muestra dónde estás; el cambio de proyecto está en la barra superior. */}
-            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', letterSpacing: '0.06em' }}>ESTÁS EN</Typography>
-            <Typography variant="body1" title={active?.name} sx={{ mt: 0.5, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <Stack direction="row" alignItems="center" spacing={1}>
+              <Box aria-hidden="true" sx={{ width: 8, height: 8, bgcolor: palette.lime, flexShrink: 0 }} />
+              <Typography variant="caption" sx={{ fontWeight: 800, color: palette.brand, letterSpacing: '0.08em' }}>ESTÁS EN</Typography>
+            </Stack>
+            <Typography variant="body1" title={active?.name} sx={{ mt: 0.75, fontWeight: 800, color: palette.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {active?.name ?? 'Sin proyecto'}
             </Typography>
             <Button fullWidth variant="outlined" startIcon={<Plus size={15} />} onClick={onNewProject}

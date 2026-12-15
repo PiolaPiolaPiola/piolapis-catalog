@@ -21,12 +21,17 @@ export function hasDangerousContent(value: string): boolean {
   return DANGEROUS_CONTENT.test(value);
 }
 
-// Free-text input: rejects dangerous content, then stores the sanitized value.
+// Angle brackets have no place in names, labels or descriptions. They are rejected, not stripped,
+// so the user sees what was refused instead of a silently changed text.
+const ANGLE_BRACKETS = /[<>]/;
+
+// Free-text input: rejects dangerous content and angle brackets, then stores the sanitized value.
 export function safeTextField(max: number, label: string, min = 0) {
   return z
     .string()
     .max(max, `${label} es muy largo`)
     .refine((value) => !hasDangerousContent(value), `${label} contiene HTML o scripts, que no se permiten`)
+    .refine((value) => !ANGLE_BRACKETS.test(value), `${label} no puede contener los caracteres < ni >`)
     .transform(sanitizeText)
     .refine((value) => value.length >= min, `${label} es obligatorio`);
 }

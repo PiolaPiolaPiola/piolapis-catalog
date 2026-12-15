@@ -28,7 +28,7 @@ const contractApiSchema = z.object({
   version: versionField,
   owner: safeTextField(120, 'El responsable'),
   protocol: protocolSchema,
-  adr: safeTextField(100_000, 'El ADR'),
+  adr: safeTextField(5_000, 'El ADR'),
   contract: contractTextField(2_000_000, 'El contrato'),
 });
 
@@ -45,7 +45,7 @@ const dataApiSchema = z.object({
     .trim()
     .max(120, 'La ruta base es muy larga')
     .refine((value) => value === '' || FORMAT_PATTERNS.routePath.test(value.startsWith('/') ? value : `/${value}`), MESSAGES.routePath),
-  adr: safeTextField(100_000, 'El ADR'),
+  adr: safeTextField(5_000, 'El ADR'),
   endpoints: z.array(endpointDraftSchema).max(200),
 });
 
@@ -81,7 +81,7 @@ export const updateApiSchema = z
   .object({
     name: safeTextField(120, 'El nombre de la API', 1).optional(),
     owner: safeTextField(120, 'El responsable').optional(),
-    adr: safeTextField(100_000, 'El ADR').optional(),
+    adr: safeTextField(5_000, 'El ADR').optional(),
   })
   .refine((value) => Object.values(value).some((v) => v !== undefined), 'No hay cambios que guardar');
 

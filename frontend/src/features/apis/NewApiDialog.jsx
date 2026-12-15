@@ -100,7 +100,7 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
                 <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>Contrato OpenAPI (JSON o YAML)</Typography>
                 {uploadButton('Subir archivo', '.json,.yaml,.yml', 'contract')}
               </Stack>
-              <TextField multiline minRows={6} fullWidth placeholder={'openapi: "3.1.0"\ninfo:\n  title: ...'} value={form.contract}
+              <TextField multiline rows={6} fullWidth placeholder={'openapi: "3.1.0"\ninfo:\n  title: ...'} value={form.contract}
                 onChange={(e) => setForm({ ...form, contract: e.target.value })}
                 slotProps={{ input: { sx: { fontFamily: 'JetBrains Mono, monospace', fontSize: 13 } } }} />
             </Box>
@@ -133,9 +133,9 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
               <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>Documento ADR.md</Typography>
               {uploadButton('Subir archivo', '.md,.txt', 'adr')}
             </Stack>
-            <TextField multiline minRows={4} fullWidth placeholder="# ADR-001: ..." value={form.adr}
+            <TextField multiline rows={4} fullWidth placeholder="# ADR-001: ..." value={form.adr}
               onChange={(e) => setForm({ ...form, adr: e.target.value })}
-              slotProps={{ input: { sx: { fontFamily: 'JetBrains Mono, monospace', fontSize: 13 } } }} />
+              slotProps={{ htmlInput: { maxLength: 5000 }, input: { sx: { fontFamily: 'JetBrains Mono, monospace', fontSize: 13 } } }} />
           </Box>
         </Stack>
       </DialogContent>
