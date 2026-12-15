@@ -2,6 +2,15 @@ import { z } from 'zod';
 import { endpointDraftSchema, endpointSchema } from '../endpoints/endpoints.schemas.js';
 import { HTTP_METHODS } from '../domain/constants.js';
 import { FORMAT_PATTERNS, MESSAGES, routePathField } from '../common/formats.schemas.js';
+import { hasDangerousContent, safeTextField } from '../common/security.schemas.js';
+
+// Contract text is OpenAPI JSON or YAML: it may hold "<" in descriptions, so only
+// active HTML and scripts are rejected here. The parser cleans the summaries it keeps.
+const contractTextField = (max: number, label: string) =>
+  z
+    .string()
+    .max(max, `${label} es muy largo`)
+    .refine((value) => !hasDangerousContent(value), `${label} contiene HTML o scripts, que no se permiten`);
 
 export const protocolSchema = z.literal('REST');
 
@@ -14,23 +23,23 @@ const versionField = z
 // Contract-First: the OpenAPI text (JSON or YAML) is parsed by the backend.
 const contractApiSchema = z.object({
   mode: z.literal('contract'),
-  name: z.string().trim().max(120),
+  name: safeTextField(120, 'El nombre de la API', 1),
   version: versionField,
-  owner: z.string().trim().max(120),
+  owner: safeTextField(120, 'El responsable'),
   protocol: protocolSchema,
-  adr: z.string().max(100_000),
-  contract: z.string().max(2_000_000),
+  adr: safeTextField(100_000, 'El ADR'),
+  contract: contractTextField(2_000_000, 'El contrato'),
 });
 
 // Data-First: endpoints built from the form and the entity dictionary.
 const dataApiSchema = z.object({
   mode: z.literal('data'),
-  name: z.string().trim().max(120),
+  name: safeTextField(120, 'El nombre de la API', 1),
   version: versionField,
-  owner: z.string().trim().max(120),
+  owner: safeTextField(120, 'El responsable'),
   protocol: protocolSchema,
   basePath: routePathField(120),
-  adr: z.string().max(100_000),
+  adr: safeTextField(100_000, 'El ADR'),
   endpoints: z.array(endpointDraftSchema).max(200),
 });
 

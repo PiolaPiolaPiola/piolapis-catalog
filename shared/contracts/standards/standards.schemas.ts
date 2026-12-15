@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CASINGS, DATE_FORMATS, ID_FORMATS } from '../domain/constants.js';
 import { FORMAT_PATTERNS, MESSAGES, identifierField } from '../common/formats.schemas.js';
+import { safeTextField } from '../common/security.schemas.js';
 
 const httpStatus = z.number().int().min(100, 'El código HTTP no es válido').max(599, 'El código HTTP no es válido');
 
@@ -20,7 +21,7 @@ const baseStandardsSchema = z.object({
           .max(60)
           .regex(FORMAT_PATTERNS.headerName, MESSAGES.headerName),
         required: z.boolean(),
-        desc: z.string().trim().max(300),
+        desc: safeTextField(300, 'La descripción del header'),
       })
     )
     .max(30),
@@ -55,7 +56,7 @@ const baseStandardsSchema = z.object({
           .max(60)
           .regex(FORMAT_PATTERNS.errorCode, MESSAGES.errorCode),
         status: z.number().int().min(400, 'Un error usa 4xx o 5xx').max(599, 'Un error usa 4xx o 5xx'),
-        message: z.string().trim().max(300),
+        message: safeTextField(300, 'El mensaje del error'),
       })
     )
     .max(50),

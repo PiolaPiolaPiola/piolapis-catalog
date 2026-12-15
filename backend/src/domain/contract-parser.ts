@@ -2,6 +2,7 @@ import yaml from 'js-yaml';
 import { AppError } from '../middleware/error-handler.js';
 import type { EndpointData } from './types.js';
 import { ep } from './endpoint-defaults.js';
+import { sanitizeText } from '../../../shared/contracts/index.js';
 
 const METHODS = ['get', 'post', 'put', 'delete'] as const;
 
@@ -58,7 +59,7 @@ export function parseContract(text: string, requestedVersion: string): {
       const requestSchema = op.requestBody?.content?.['application/json']?.schema;
       const requestProps = Object.keys((requestSchema?.properties ?? requestSchema?.example ?? {}) as Record<string, unknown>);
       const method = m.toUpperCase() as EndpointData['method'];
-      endpoints.push(ep(method, path, op.summary ?? `${method} ${path}`, {
+      endpoints.push(ep(method, path, sanitizeText(op.summary ?? `${method} ${path}`), {
         headers: (op.parameters ?? []).filter((p) => p.in === 'header' && p.name).map((p) => p.name as string),
         status,
         envelope: ['success', 'data', 'meta', 'errors'].filter((k) => props.includes(k)),

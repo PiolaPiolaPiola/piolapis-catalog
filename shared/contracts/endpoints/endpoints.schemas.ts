@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CASINGS, FIELD_TYPES, HTTP_METHODS } from '../domain/constants.js';
 import { identifierField, optionalIdentifierField, routePathField } from '../common/formats.schemas.js';
+import { safeTextField } from '../common/security.schemas.js';
 
 export const fieldTypeSchema = z.enum(FIELD_TYPES);
 
@@ -39,7 +40,7 @@ export const endpointSchema = z.object({
 export const endpointDraftSchema = z.object({
   method: z.enum(HTTP_METHODS),
   path: routePathField(300),
-  summary: z.string().trim().max(200),
+  summary: safeTextField(200, 'El resumen'),
   status: z.number().int().min(100).max(599),
   reqEntity: optionalIdentifierField(120),
   reqFields: z.array(identifierField('El campo', 80)).max(200),

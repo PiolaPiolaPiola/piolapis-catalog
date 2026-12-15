@@ -1,4 +1,5 @@
 import type { EntityField, FieldType, Standards } from '../../../shared/contracts/index.js';
+import { sanitizeText } from '../../../shared/contracts/index.js';
 import { AppError } from '../middleware/error-handler.js';
 import { canonicalType, ID_FIELD, sampleFor, toCaseName } from './text-utils.js';
 import type { EntityData } from './types.js';
@@ -92,7 +93,7 @@ export function parseMermaid(text: string): RawEntity[] {
       pk: keys.includes('PK'),
       required: keys.includes('PK'),
       fk: keys.includes('FK') ? 'sin referencia' : null,
-      description: a[5] || '',
+      description: sanitizeText(a[5] || ''),
     }));
   });
   return out;
@@ -123,7 +124,7 @@ export function parseDBML(text: string): RawEntity[] {
       required: isPk || /not null/i.test(attrs),
       pk: isPk,
       fk: ref ? ref[1] : null,
-      description: note ? note[1] : '',
+      description: note ? sanitizeText(note[1]) : '',
     }));
   });
   return out;

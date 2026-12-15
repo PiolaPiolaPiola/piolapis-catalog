@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import { safeTextField } from '../common/security.schemas.js';
 
 export const createProjectSchema = z.object({
-  name: z.string().trim().min(1, 'El nombre es obligatorio').max(120, 'El nombre es muy largo'),
-  description: z.string().trim().max(500, 'La descripción es muy larga').optional(),
+  name: safeTextField(120, 'El nombre', 1),
+  description: safeTextField(500, 'La descripción').optional(),
 });
 
 export const projectSchema = z.object({
