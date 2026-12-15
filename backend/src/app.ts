@@ -1,12 +1,15 @@
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import { v4 as uuidv4 } from 'uuid';
 import { getEnv } from './config/env.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { pool } from './db/connection.js';
 import { projectsRouter } from './routes/projects.routes.js';
 import { apisRouter } from './routes/apis.routes.js';
-import { endpointsRouter } from './routes/endpoints.routes.js';
+import { entitiesRouter } from './routes/entities.routes.js';
+import { standardsRouter } from './routes/standards.routes.js';
+import { workspaceRouter } from './routes/workspace.routes.js';
 
 const env = getEnv();
 
@@ -32,6 +35,9 @@ export function createApp() {
     });
     next();
   });
+
+  // Middleware: security headers (CSP off: the API only returns JSON)
+  app.use(helmet({ contentSecurityPolicy: false }));
 
   // Middleware: CORS
   app.use(
@@ -76,12 +82,11 @@ export function createApp() {
     }
   });
 
-  // Routes: Placeholder for future API routes
   app.use('/projects', projectsRouter);
+  app.use('/projects/:projectId/standards', standardsRouter);
   app.use('/', apisRouter);
-  app.use('/', endpointsRouter);
-  // app.use('/apis', apisRouter);
-  // app.use('/endpoints', endpointsRouter);
+  app.use('/', entitiesRouter);
+  app.use('/', workspaceRouter);
 
   // 404 handler
   app.use((req: Request, res: Response) => {

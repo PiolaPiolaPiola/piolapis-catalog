@@ -1,0 +1,18 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        # Drop any cached node_modules so every build installs from the lockfile.
+        - rm -rf node_modules
+        - npm ci --cache .npm --prefer-offline
+    build:
+      commands:
+        - npm run build -w frontend
+  artifacts:
+    baseDirectory: frontend/dist
+    files:
+      - "**/*"
+  cache:
+    paths:
+      - .npm/**/*

@@ -19,6 +19,13 @@ Run before recording the demo or sending the submission. All checks are manual.
 - [x] Opening `POST /payments` shows the request body schema and the 201 and 400 responses.
 - [ ] Deleting the API and the project works after a confirmation dialog.
 
+## Audit and export
+
+- [ ] Open **Auditoría** for the demo API. The score is 0 and the findings list the standard rules (prefix, Authorization header, envelope, status codes, error documentation).
+- [ ] Change the standard on **Estándares** (for example, add `meta` to the envelope keys) and save. The message in Spanish appears, and the audit score updates.
+- [ ] Download the OpenAPI file and the Postman collection from the audit page. Both files open.
+- [ ] **Pedir sugerencias con IA** either shows suggestions or the Spanish message about the Bedrock quota, without a blank screen.
+
 ## Quality
 
 - [x] No errors in the browser console during the flow.

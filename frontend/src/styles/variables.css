@@ -1,23 +1,29 @@
 :root {
-  --color-primary: #2e5bff;
-  --color-primary-dark: #1d3fb3;
-  --color-background: #f5f7fb;
+  --color-primary: #abfe18;
+  --color-primary-dark: #3d6200;
+  --color-primary-hover: #d2ffb4;
+  --color-on-primary: #10261f;
+  --color-vault: #1a3204;
+  --color-background: #f6fcec;
+  --color-background-soft: #ecf8d9;
   --color-surface: #ffffff;
-  --color-text: #1b1f2a;
-  --color-text-muted: #5b6272;
-  --color-border: #dfe3ec;
-  --color-danger: #d32f2f;
-  --color-success: #2e7d32;
+  --color-text: #182806;
+  --color-text-muted: #4b5e36;
+  --color-border: #c5e79a;
+  --color-danger: #b0102e;
+  --color-success: #2f6b00;
   --spacing-unit: 8px;
-  --radius: 10px;
-  --font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --radius: 14px;
+  --font-family: 'Nunito', system-ui, sans-serif;
+  --font-heading: 'Fredoka', 'Nunito', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
-/* Method colors used by MethodChip */
+/* Method colors used by MethodChip (light palette from docs/mockup) */
 :root {
-  --method-get: #1e88e5;
-  --method-post: #2e7d32;
-  --method-put: #ef6c00;
-  --method-patch: #6a1b9a;
-  --method-delete: #c62828;
+  --method-get: #2f6b00;
+  --method-post: #7a2e00;
+  --method-put: #6b4b00;
+  --method-patch: #5b3a9e;
+  --method-delete: #b0102e;
 }

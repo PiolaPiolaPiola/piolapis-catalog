@@ -49,6 +49,17 @@ export function errorHandler(
     return;
   }
 
+  // Body parser errors come from the client: malformed JSON or a body over the limit.
+  const parserError = error as { type?: string };
+  if (parserError.type === 'entity.parse.failed') {
+    res.status(400).json({ error: { code: 'INVALID_JSON', message: 'El cuerpo de la petición no es JSON válido.', requestId: req.id } });
+    return;
+  }
+  if (parserError.type === 'entity.too.large') {
+    res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'El envío es demasiado grande (máximo 1 MB).', requestId: req.id } });
+    return;
+  }
+
   // Only unexpected errors are logged; client errors are normal responses.
   console.error(`❌ Unexpected error [${req.id}]:`, error);
   res.status(500).json({

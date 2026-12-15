@@ -1,6 +1,6 @@
-import { desc, eq, sql } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection.js';
-import { projects } from '../db/schema/index.js';
+import { entities, projects, projectsApis } from '../db/schema/index.js';
 import { AppError } from '../middleware/error-handler.js';
 import type { CreateProjectInput, PaginationMeta, Project } from '../../../shared/contracts/index.js';
 
@@ -36,7 +36,7 @@ export async function listProjects(
   const rows = await db
     .select({ project: projects, apiCount: apiCountSql })
     .from(projects)
-    .orderBy(desc(projects.createdAt))
+    .orderBy(asc(projects.createdAt))
     .limit(pageSize)
     .offset((page - 1) * pageSize);
 
@@ -59,6 +59,15 @@ export async function getProject(id: string): Promise<Project> {
 }
 
 export async function deleteProject(id: string): Promise<void> {
+  // A project with APIs or entities cannot be deleted: children must go first.
+  const [apiCount] = await db.select({ n: sql<number>`count(*)::int` }).from(projectsApis).where(eq(projectsApis.projectId, id));
+  if (apiCount && apiCount.n > 0) {
+    throw new AppError('PROJECT_HAS_APIS', 'Primero elimina sus APIs. El proyecto no se puede borrar mientras tenga alguna.', 409);
+  }
+  const [entityCount] = await db.select({ n: sql<number>`count(*)::int` }).from(entities).where(eq(entities.projectId, id));
+  if (entityCount && entityCount.n > 0) {
+    throw new AppError('PROJECT_HAS_ENTITIES', 'Primero elimina sus entidades. El proyecto no se puede borrar mientras tenga alguna.', 409);
+  }
   const deleted = await db.delete(projects).where(eq(projects.id, id)).returning({ id: projects.id });
   if (deleted.length === 0) {
     throw new AppError('PROJECT_NOT_FOUND', 'Proyecto no encontrado', 404);
