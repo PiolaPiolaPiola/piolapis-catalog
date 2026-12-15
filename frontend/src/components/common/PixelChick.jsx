@@ -11,10 +11,10 @@ const PIXELS = [
 export function PixelChick({ size = 64 }) {
   return (
     <svg role="img" aria-label="Pollito pixel" viewBox="0 0 16 16" width={size} height={size}
-      shapeRendering="crispEdges" style={{ display: 'block', margin: '0 auto', overflow: 'visible' }}>
+      shapeRendering="crispEdges" style={{ display: 'block', flexShrink: 0, overflow: 'visible' }}>
       <style>{`
-        @keyframes pixel-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
-        .pixel-chick { animation: pixel-bob 2s ease-in-out infinite; }
+        @keyframes pixel-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+        .pixel-chick { animation: pixel-bob 1s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .pixel-chick { animation: none; } }
       `}</style>
       <g className="pixel-chick">
