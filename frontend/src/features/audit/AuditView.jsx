@@ -60,7 +60,10 @@ export function AuditView({ api, audit, palette, focusFinding, setFocusFinding, 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
         <Panel sx={{ p: 0, overflow: 'hidden' }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 2.5, minHeight: 64, borderBottom: '1px solid', borderColor: 'divider' }}>
-            <Typography variant="h6" sx={{ fontSize: 17 }}>{T.adrDoc} · {api.name}</Typography>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h6" sx={{ fontSize: 17 }}>Decisiones de arquitectura</Typography>
+              <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>{api.name}</Typography>
+            </Box>
           </Stack>
           <Box component="pre" aria-label={T.adrDoc} sx={{ m: 0, py: 1.5, overflow: 'auto', maxHeight: 560, fontFamily: 'JetBrains Mono, monospace', fontSize: 13, lineHeight: 1.75 }}>
             {api.adr.map((text, i) => {
@@ -82,6 +85,7 @@ export function AuditView({ api, audit, palette, focusFinding, setFocusFinding, 
         </Panel>
 
         <Stack spacing={1.5}>
+          <Panel sx={{ p: 0, overflow: 'hidden' }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1}
             sx={{ px: 2.5, minHeight: 64, borderBottom: '1px solid', borderColor: 'divider' }}>
             <Typography variant="h6" sx={{ fontSize: 17 }}>{T.findings} · {visible.length}{hiddenCount ? ` (${T.ignoredCount}: ${hiddenCount})` : ''}</Typography>
@@ -91,6 +95,7 @@ export function AuditView({ api, audit, palette, focusFinding, setFocusFinding, 
               ))}
             </ToggleButtonGroup>
           </Stack>
+          </Panel>
 
           {visible.length === 0 && (
             <Panel sx={{ textAlign: 'center', py: 4 }}>

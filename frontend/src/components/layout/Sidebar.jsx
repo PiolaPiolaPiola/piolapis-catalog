@@ -11,9 +11,9 @@ export const NAV_ITEMS = [
   { key: 'projects', Icon: FolderKanban },
   { key: 'catalog', Icon: Boxes },
   { key: 'entities', Icon: Database },
-  { key: 'standards', Icon: SlidersHorizontal },
-  { key: 'audit', Icon: ShieldCheck },
-  { key: 'export', Icon: Download },
+  { key: 'standards', Icon: SlidersHorizontal, tag: 'Inputs' },
+  { key: 'audit', Icon: ShieldCheck, tag: 'Docs' },
+  { key: 'export', Icon: Download, tag: 'Código' },
 ];
 
 export function Sidebar({ view, setView, collapsed, projects, activeProjectId, onChangeProject, onNewProject, palette }) {
@@ -36,7 +36,7 @@ export function Sidebar({ view, setView, collapsed, projects, activeProjectId, o
       </Stack>
 
       <Stack spacing={0.5} sx={{ px: 1.25, py: 1 }} component="nav">
-        {NAV_ITEMS.map(({ key, Icon }) => {
+        {NAV_ITEMS.map(({ key, Icon, tag }) => {
           const isActive = view === key;
           return (
             <Tooltip key={key} title={collapsed ? T.nav[key] : ''} placement="right">
@@ -54,6 +54,9 @@ export function Sidebar({ view, setView, collapsed, projects, activeProjectId, o
                 }}>
                 <Icon size={20} aria-hidden="true" />
                 {!collapsed && <span>{T.nav[key]}</span>}
+                {!collapsed && tag && (
+                  <Box component="span" sx={{ ml: 'auto', px: 1, py: 0.25, borderRadius: '8px', fontSize: 11, fontWeight: 700, color: 'text.secondary', bgcolor: 'action.hover' }}>{tag}</Box>
+                )}
               </Box>
             </Tooltip>
           );

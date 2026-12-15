@@ -1,5 +1,5 @@
-import { Box, Stack, Typography, IconButton, Chip, TextField, MenuItem, Tooltip } from '@mui/material';
-import { Moon, Sun, PanelLeftClose, PanelLeftOpen, Gauge } from 'lucide-react';
+import { Box, Stack, Typography, IconButton, Chip, Select, MenuItem, Tooltip } from '@mui/material';
+import { Moon, Sun, PanelLeftClose, PanelLeftOpen, ChevronDown } from 'lucide-react';
 import { T } from '../../theme/texts.js';
 
 export function Topbar({ view, api, score, mode, setMode, collapsed, setCollapsed, palette, projects, activeProjectId, onChangeProject }) {
@@ -20,17 +20,25 @@ export function Topbar({ view, api, score, mode, setMode, collapsed, setCollapse
         </Box>
       </Stack>
       {api && (
-        <Chip icon={<Gauge size={15} />} label={`${api.name} ${api.version} · ${score}/100`}
-          sx={{ display: { xs: 'none', lg: 'inline-flex' }, maxWidth: 280, flexShrink: 0, fontWeight: 800, bgcolor: palette.soft, color: 'text.primary', '& .MuiChip-icon': { color: palette.brand } }} />
+        <Chip variant="outlined" icon={<Box aria-hidden="true" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: palette.lime, ml: '12px !important' }} />}
+          label={`${api.name} ${api.version} · ${score}/100`}
+          sx={{ display: { xs: 'none', lg: 'inline-flex' }, maxWidth: 300, height: 36, flexShrink: 0, fontWeight: 800, borderRadius: '999px',
+            bgcolor: 'background.paper', borderColor: palette.lime, color: 'text.primary' }} />
       )}
       {/* Grupo derecho con ancho propio: el selector tiene ancho fijo y el botón de tema nunca se encima. */}
       <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0, ml: 1 }}>
-        <TextField select size="small" label="Proyecto" value={activeProjectId ?? ''} onChange={(e) => onChangeProject(e.target.value)}
-          sx={{ width: 240, minWidth: 240, maxWidth: 240, flex: '0 0 240px', display: { xs: 'none', md: 'block' },
-            '& .MuiSelect-select': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
-          slotProps={{ select: { 'aria-label': 'Proyecto activo (cabecera)' } }}>
-          {projects.map((p) => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
-        </TextField>
+        {/* Selector en píldora: la etiqueta va dentro, como en la referencia. Ancho fijo. */}
+        <Stack direction="row" alignItems="center" spacing={1} sx={{
+          width: 260, minWidth: 260, height: 40, px: 2, flex: '0 0 260px', display: { xs: 'none', md: 'flex' },
+          border: '1px solid', borderColor: 'divider', borderRadius: '999px', bgcolor: 'background.paper', boxSizing: 'border-box',
+        }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', flexShrink: 0 }}>Proyecto:</Typography>
+          <Select variant="standard" disableUnderline value={activeProjectId ?? ''} onChange={(e) => onChangeProject(e.target.value)}
+            IconComponent={ChevronDown} aria-label="Proyecto activo (cabecera)"
+            sx={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 14, '& .MuiSelect-select': { py: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}>
+            {projects.map((p) => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
+          </Select>
+        </Stack>
         <Tooltip title={mode === 'light' ? T.darkMode : T.lightMode} placement="bottom-end">
           <IconButton onClick={() => setMode(mode === 'light' ? 'dark' : 'light')} aria-label={mode === 'light' ? T.darkMode : T.lightMode}
             sx={{ flexShrink: 0, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
