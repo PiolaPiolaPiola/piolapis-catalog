@@ -183,7 +183,14 @@ export default function App() {
           </ErrorBoundary>
           <Box component="footer" sx={{ mt: 'auto', flexShrink: 0, height: 56, px: { xs: 2, md: 3.5 }, borderTop: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
             <Box component="img" src="logo.png" alt="" aria-hidden="true" sx={{ width: 24, height: 24, objectFit: 'contain' }} />
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>PiolAPIs Catalog</Typography>
+            <Box sx={{ textAlign: 'right', minWidth: 0 }}>
+              <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 700 }}>PiolAPIs Catalog</Typography>
+              {/* Firma discreta de la autora, con enlace a su portafolio. */}
+              <Typography component="p" sx={{ fontSize: 10, lineHeight: 1.2, color: 'text.secondary', opacity: 0.8 }}>
+                por Alejandra · <Box component="a" href="https://pioliverse.vercel.app/" target="_blank" rel="noopener noreferrer"
+                  sx={{ color: 'inherit', fontWeight: 800, textDecorationColor: 'currentColor', '&:hover': { color: 'text.primary' } }}>pioliverse.vercel.app</Box>
+              </Typography>
+            </Box>
           </Box>
         </Box>
       </Box>
