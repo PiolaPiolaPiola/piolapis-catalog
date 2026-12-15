@@ -33,7 +33,7 @@ export function ProjectsView({ projects, activeProjectId, onOpen, onDelete, onNe
               p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5, transition: 'transform .2s ease, background-color .2s ease',
               // Borde verde con halo suave: se distingue de las tarjetas sin bordes negros.
               ...(active && {
-                bgcolor: palette.soft, border: '2px solid', borderColor: palette.lime, transform: 'scale(1.02)',
+                bgcolor: palette.soft, border: `2px solid ${palette.lime}`, transform: 'scale(1.02)',
                 boxShadow: `0 0 0 5px ${palette.lime}33, 0 14px 30px -14px ${palette.lime}`,
                 position: 'relative', overflow: 'hidden',
                 // Franja pixel en el borde superior: bloques lima alternados con espacios.
@@ -65,7 +65,7 @@ export function ProjectsView({ projects, activeProjectId, onOpen, onDelete, onNe
               <Button variant="outlined" endIcon={<ArrowRight size={16} />} onClick={() => onOpen(p.id)}
                 sx={{
                   fontWeight: 800, mt: 'auto', alignSelf: 'flex-start',
-                  ...(active && { bgcolor: '#FFFFFF', color: palette.brand, borderColor: palette.brand, '&:hover': { bgcolor: '#FFFFFF', borderColor: palette.brand } }),
+                  ...(active && { bgcolor: 'background.paper', color: palette.brand, borderColor: palette.brand, '&:hover': { bgcolor: 'background.paper', borderColor: palette.brand } }),
                 }}>Abrir</Button>
             </Panel>
           );

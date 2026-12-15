@@ -26,7 +26,7 @@ export function Topbar({ view, api, score, mode, setMode, collapsed, setCollapse
         slotProps={{ select: { 'aria-label': 'Proyecto activo (cabecera)' } }}>
         {projects.map((p) => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
       </TextField>
-      <Tooltip title={mode === 'light' ? T.darkMode : T.lightMode}>
+      <Tooltip title={mode === 'light' ? T.darkMode : T.lightMode} placement="bottom-end">
         <IconButton onClick={() => setMode(mode === 'light' ? 'dark' : 'light')} aria-label={mode === 'light' ? T.darkMode : T.lightMode}
           sx={{ flexShrink: 0, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
           {mode === 'light' ? <Moon size={18} /> : <Sun size={18} />}
