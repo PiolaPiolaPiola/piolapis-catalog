@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../db/connection.js';
 import { projectsApis, projectsEndpoints } from '../db/schema/index.js';
 import type { ApiRow } from '../db/schema/index.js';
@@ -117,6 +117,11 @@ export async function createApi(projectId: string, input: CreateApiInput): Promi
 }
 
 export async function deleteApi(apiId: string): Promise<void> {
+  // An API with endpoints cannot be deleted: endpoints go first.
+  const [endpointCount] = await db.select({ n: sql<number>`count(*)::int` }).from(projectsEndpoints).where(eq(projectsEndpoints.apiId, apiId));
+  if (endpointCount && endpointCount.n > 0) {
+    throw new AppError('API_HAS_ENDPOINTS', 'Primero elimina sus endpoints. La API no se puede borrar mientras tenga alguno.', 409);
+  }
   const deleted = await db.delete(projectsApis).where(eq(projectsApis.id, apiId)).returning({ id: projectsApis.id });
   if (deleted.length === 0) throw new AppError('API_NOT_FOUND', 'API no encontrada', 404);
 }

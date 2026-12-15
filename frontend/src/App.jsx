@@ -19,10 +19,27 @@ import { ProjectsView } from './features/projects/ProjectsView.jsx';
 import { EditApiDialog } from './features/apis/EditApiDialog.jsx';
 import { ConfirmDialog } from './components/common/ConfirmDialog.jsx';
 
+// Rutas por hash: #/catalogo, #/auditoria... Amplify sirve un SPA sin rewrites, así que el hash
+// es la forma que sobrevive a recargar sin configurar el servidor.
+const ROUTES = ['projects', 'catalog', 'entities', 'standards', 'audit', 'export'];
+const viewFromHash = () => {
+  const name = window.location.hash.replace(/^#\/?/, '').split('?')[0];
+  return ROUTES.includes(name) ? name : 'projects';
+};
+
 export default function App() {
   // Interfaz: tema, vista, menú, diálogos, selección de hallazgo y avisos.
   const [mode, setMode] = useState('light');
-  const [view, setView] = useState('projects');
+  const [view, setView] = useState(viewFromHash);
+  useEffect(() => {
+    const next = `#/${view}`;
+    if (window.location.hash !== next) window.history.replaceState(null, '', next);
+  }, [view]);
+  useEffect(() => {
+    const onHash = () => setView(viewFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const [collapsed, setCollapsed] = useState(false);
   const [focusFinding, setFocusFinding] = useState(null);
   // Ignored findings survive a reload. Their IDs are deterministic (audit.ts), so they stay valid.
@@ -79,17 +96,24 @@ export default function App() {
     }
   };
 
-  const askDeleteProject = (p) => setConfirm({
-    title: `Eliminar ${p.name}`,
-    message: `Se borran el proyecto, sus ${p.apiCount} APIs, sus entidades y sus estándares. No se puede deshacer.`,
-    action: () => catalog.deleteProject(p.id),
-  });
+  // Nada se borra si otro elemento depende de él: primero se eliminan sus hijos.
+  const askDeleteProject = (p) => {
+    if (p.apiCount > 0) return setToast(`Primero elimina sus ${p.apiCount} APIs. El proyecto no se puede borrar mientras tenga alguna.`);
+    setConfirm({
+      title: `Eliminar ${p.name}`,
+      message: 'Se borran el proyecto y sus estándares. No se puede deshacer.',
+      action: () => catalog.deleteProject(p.id),
+    });
+  };
 
-  const askDeleteApi = () => setConfirm({
-    title: `Eliminar ${api.name}`,
-    message: `Se borra la API con sus ${api.endpoints.length} endpoints. No se puede deshacer.`,
-    action: () => catalog.deleteApi(api.id),
-  });
+  const askDeleteApi = () => {
+    if (api.endpoints.length > 0) return setToast(`Primero elimina sus ${api.endpoints.length} endpoints. La API no se puede borrar mientras tenga alguno.`);
+    setConfirm({
+      title: `Eliminar ${api.name}`,
+      message: 'Se borra la API. No se puede deshacer.',
+      action: () => catalog.deleteApi(api.id),
+    });
+  };
 
   const askDeleteEndpoint = () => endpoint && setConfirm({
     title: 'Eliminar endpoint',

@@ -9,6 +9,8 @@ const errorMessage = (e, fallback) => (e instanceof ApiError ? e.message : fallb
  * después de cada escritura se vuelve a leer el proyecto activo.
  * `notify` recibe los avisos para el usuario (toasts).
  */
+const PROJECT_KEY = 'piolapis.project';
+
 export function useCatalog(notify) {
   const [projects, setProjects] = useState([]);
   const [activeProjectId, setActiveProjectId] = useState(null);
@@ -37,6 +39,7 @@ export function useCatalog(notify) {
   // Carga el proyecto y reinicia la selección.
   const openProject = async (projectId) => {
     setActiveProjectId(projectId);
+    localStorage.setItem(PROJECT_KEY, projectId);
     try {
       const ws = await catalog.loadWorkspace(projectId);
       setWorkspace(ws);
@@ -61,7 +64,9 @@ export function useCatalog(notify) {
     (async () => {
       try {
         const list = await refreshProjects();
-        if (list.length) await openProject(list[0].id);
+        const saved = localStorage.getItem(PROJECT_KEY);
+        const pick = list.find((p) => p.id === saved) ?? list[0];
+        if (pick) await openProject(pick.id);
       } catch (e) {
         setLoadError(errorMessage(e, 'No pudimos conectarnos con el servidor.'));
       } finally {

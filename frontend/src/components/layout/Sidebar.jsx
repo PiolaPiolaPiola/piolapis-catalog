@@ -1,6 +1,7 @@
 import { Box, Stack, Typography, Button, IconButton, TextField, MenuItem, Tooltip } from '@mui/material';
 import { Boxes, SlidersHorizontal, ShieldCheck, Download, Plus, Database, FolderKanban } from 'lucide-react';
 import { T } from '../../theme/texts.js';
+import { ChickMascot } from '../common/ChickMascot.jsx';
 import { Panel } from '../common/Panel.jsx';
 
 /* ------------------------------------------------------------------ *
@@ -64,14 +65,14 @@ export function Sidebar({ view, setView, collapsed, projects, activeProjectId, o
           <Panel sx={{ p: 1.75, bgcolor: palette.soft, borderColor: palette.lime, borderWidth: 2, boxShadow: `0 0 0 4px ${palette.lime}22` }}>
             {/* Solo muestra dónde estás; el cambio de proyecto está en la barra superior. */}
             <Stack direction="row" alignItems="center" spacing={1}>
-              <Box aria-hidden="true" sx={{ width: 8, height: 8, bgcolor: palette.lime, flexShrink: 0 }} />
+              <ChickMascot size={30} />
               <Typography variant="caption" sx={{ fontWeight: 800, color: palette.brand, letterSpacing: '0.08em' }}>ESTÁS EN</Typography>
             </Stack>
             <Typography variant="body1" title={active?.name} sx={{ mt: 0.75, fontWeight: 800, color: palette.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {active?.name ?? 'Sin proyecto'}
             </Typography>
-            <Button fullWidth variant="outlined" startIcon={<Plus size={15} />} onClick={onNewProject}
-              sx={{ mt: 1.25, fontWeight: 800, borderColor: 'divider', color: 'text.primary' }}>Nuevo Proyecto</Button>
+            <Button fullWidth variant="contained" color="primary" startIcon={<Plus size={15} />} onClick={onNewProject}
+              sx={{ mt: 1.25, fontWeight: 800 }}>Nuevo Proyecto</Button>
           </Panel>
         ) : (
           <Tooltip title={`${active?.name ?? ''} · Nuevo proyecto`} placement="right">

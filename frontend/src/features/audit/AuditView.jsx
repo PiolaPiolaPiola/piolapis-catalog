@@ -59,7 +59,7 @@ export function AuditView({ api, audit, palette, focusFinding, setFocusFinding, 
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
         <Panel sx={{ p: 0, overflow: 'hidden' }}>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 2.5, py: 1.75, borderBottom: '1px solid', borderColor: 'divider' }}>
+          <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 2.5, minHeight: 64, borderBottom: '1px solid', borderColor: 'divider' }}>
             <Typography variant="h6" sx={{ fontSize: 17 }}>{T.adrDoc} · {api.name}</Typography>
           </Stack>
           <Box component="pre" aria-label={T.adrDoc} sx={{ m: 0, py: 1.5, overflow: 'auto', maxHeight: 560, fontFamily: 'JetBrains Mono, monospace', fontSize: 13, lineHeight: 1.75 }}>
@@ -82,8 +82,9 @@ export function AuditView({ api, audit, palette, focusFinding, setFocusFinding, 
         </Panel>
 
         <Stack spacing={1.5}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1}>
-            <Typography variant="h6">{T.findings} · {visible.length}{hiddenCount ? ` (${T.ignoredCount}: ${hiddenCount})` : ''}</Typography>
+          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1}
+            sx={{ px: 2.5, minHeight: 64, borderBottom: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h6" sx={{ fontSize: 17 }}>{T.findings} · {visible.length}{hiddenCount ? ` (${T.ignoredCount}: ${hiddenCount})` : ''}</Typography>
             <ToggleButtonGroup exclusive size="small" value={filter} onChange={(_, v) => { if (v) { setFilter(v); setPage(1); } }} aria-label={T.findings}>
               {Object.entries(T.filters).map(([k, label]) => (
                 <ToggleButton key={k} value={k} sx={{ fontWeight: 800, textTransform: 'none', px: 1.5 }}>{label}</ToggleButton>

@@ -23,8 +23,7 @@ export function NewProjectDialog({ onClose, onCreate }) {
           {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}
           <TextField label="Nombre" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
           <TextField label="Descripción" value={description} onChange={(e) => setDescription(e.target.value)} multiline rows={3}
-            slotProps={{ htmlInput: { maxLength: 500 } }} helperText={`${description.length}/500`}
-            sx={{ '& textarea': { overflowY: 'auto' } }} />
+            slotProps={{ htmlInput: { maxLength: 500 } }} sx={{ '& textarea': { overflowY: 'auto' } }} />
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Cada proyecto tiene sus propias APIs, entidades y estándares.
           </Typography>

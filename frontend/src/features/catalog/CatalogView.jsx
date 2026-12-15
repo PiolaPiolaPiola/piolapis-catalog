@@ -21,8 +21,9 @@ export function CatalogView({ apis, audits, api, audit, setDemo, setView, palett
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
           <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 800 }}>{T.apisRegistered} · {apis.length}</Typography>
           <Stack direction="row" spacing={1}>
-            <Button size="small" color="error" variant="outlined" startIcon={<Trash2 size={15} />} onClick={onDeleteApi}
-              sx={{ fontWeight: 800, whiteSpace: 'nowrap' }}>Eliminar API</Button>
+            <Tooltip title="Eliminar API">
+              <IconButton size="small" color="error" aria-label="Eliminar API" onClick={onDeleteApi}><Trash2 size={17} /></IconButton>
+            </Tooltip>
             <Button variant="contained" color="primary" startIcon={<Plus size={16} />} onClick={onNew} sx={{ fontWeight: 800 }}>{T.newApi}</Button>
           </Stack>
         </Stack>
