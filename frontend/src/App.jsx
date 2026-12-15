@@ -62,11 +62,11 @@ export default function App() {
         <Sidebar view={view} setView={setView} collapsed={collapsed}
           projects={catalog.projects} activeProjectId={catalog.activeProjectId} onChangeProject={handleChangeProject}
           onNewProject={() => setNewProjectOpen(true)} palette={palette} />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
           <Topbar view={view} api={api} score={audit?.score ?? 0} mode={mode} setMode={setMode}
             collapsed={collapsed} setCollapsed={setCollapsed} palette={palette}
             projects={catalog.projects} activeProjectId={catalog.activeProjectId} onChangeProject={handleChangeProject} />
-          <Box component="main" sx={{ p: { xs: 2, md: 3.5 }, maxWidth: 1400, mx: 'auto' }}>
+          <Box component="main" sx={{ flex: 1, width: '100%', p: { xs: 2, md: 3.5 }, maxWidth: 1400, mx: 'auto' }}>
             {loadError && <Alert severity="error" sx={{ borderRadius: '12px', mb: 2 }}>{loadError}</Alert>}
             {!workspace && !loadError && (
               <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 700 }}>Cargando…</Typography>
@@ -92,7 +92,7 @@ export default function App() {
             )}
             {api && view === 'export' && <ExportView api={api} palette={palette} onToast={setToast} />}
           </Box>
-          <Box component="footer" sx={{ px: { xs: 2, md: 3.5 }, py: 2, borderTop: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+          <Box component="footer" sx={{ mt: 'auto', flexShrink: 0, height: 56, px: { xs: 2, md: 3.5 }, borderTop: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>PiolAPIs Catalog</Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary' }}>Datos guardados en el servidor</Typography>
           </Box>
