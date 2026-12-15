@@ -1,4 +1,4 @@
-import { Box, Button, Stack, Typography, IconButton, Tooltip } from '@mui/material';
+import { Box, Button, Chip, Stack, Typography, IconButton, Tooltip } from '@mui/material';
 import { Plus, Trash2, ArrowRight } from 'lucide-react';
 import { Panel } from '../../components/common/Panel.jsx';
 
@@ -29,9 +29,15 @@ export function ProjectsView({ projects, activeProjectId, onOpen, onDelete, onNe
         {projects.map((p) => {
           const active = p.id === activeProjectId;
           return (
-            <Panel key={p.id} sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5, borderColor: active ? palette.lime : undefined }}>
+            <Panel key={p.id} aria-current={active ? 'true' : undefined} sx={{
+              p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5, transition: 'transform .2s ease, background-color .2s ease',
+              ...(active && { bgcolor: palette.soft, borderColor: palette.lime, transform: 'scale(1.02)' }),
+            }}>
               <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
                 <Box sx={{ minWidth: 0 }}>
+                  {active && (
+                    <Chip size="small" label="Estás aquí" sx={{ mb: 1, fontWeight: 800, bgcolor: palette.lime, color: palette.onLime }} />
+                  )}
                   <Typography variant="h6" sx={{ wordBreak: 'break-word' }}>{p.name}</Typography>
                   {p.description && (
                     <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>{p.description}</Typography>

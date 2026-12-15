@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ThemeProvider, CssBaseline, Box, Typography, Snackbar, Alert } from '@mui/material';
+import { ThemeProvider, CssBaseline, Box, Typography, Snackbar, Alert, CircularProgress, Stack } from '@mui/material';
 import { palettes } from './theme/palettes.js';
 import { buildTheme } from './theme/buildTheme.js';
 import { useCatalog } from './hooks/useCatalog.js';
@@ -115,7 +115,10 @@ export default function App() {
           <Box component="main" sx={{ flex: 1, width: '100%', p: { xs: 2, md: 3.5 }, maxWidth: 1400, mx: 'auto' }}>
             {loadError && <Alert severity="error" sx={{ borderRadius: '12px', mb: 2 }}>{loadError}</Alert>}
             {!ready && !loadError && (
-              <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 700 }}>Cargando…</Typography>
+              <Stack direction="row" alignItems="center" spacing={1.5} role="status" aria-live="polite" sx={{ color: 'text.secondary', fontWeight: 700 }}>
+                <CircularProgress size={20} thickness={5} aria-hidden="true" />
+                <Typography variant="body2" sx={{ fontWeight: 700 }}>Cargando…</Typography>
+              </Stack>
             )}
             {ready && view === 'projects' && (
               <ProjectsView projects={projects} activeProjectId={catalog.activeProjectId} onOpen={handleOpenProject}
