@@ -31,7 +31,7 @@ export function ProjectsView({ projects, activeProjectId, onOpen, onDelete, onNe
           return (
             <Panel key={p.id} aria-current={active ? 'true' : undefined} sx={{
               p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5, transition: 'transform .2s ease, background-color .2s ease',
-              ...(active && { bgcolor: palette.soft, borderColor: palette.lime, transform: 'scale(1.02)' }),
+              ...(active && { bgcolor: palette.soft, border: '2px solid', borderColor: palette.brand, transform: 'scale(1.02)' }),
             }}>
               <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
                 <Box sx={{ minWidth: 0 }}>
@@ -53,7 +53,10 @@ export function ProjectsView({ projects, activeProjectId, onOpen, onDelete, onNe
                 {p.apiCount} {p.apiCount === 1 ? 'API' : 'APIs'}
               </Typography>
               <Button variant="outlined" endIcon={<ArrowRight size={16} />} onClick={() => onOpen(p.id)}
-                sx={{ fontWeight: 800, mt: 'auto', alignSelf: 'flex-start' }}>Abrir</Button>
+                sx={{
+                  fontWeight: 800, mt: 'auto', alignSelf: 'flex-start',
+                  ...(active && { bgcolor: '#FFFFFF', color: palette.brand, borderColor: palette.brand, '&:hover': { bgcolor: '#FFFFFF', borderColor: palette.brand } }),
+                }}>Abrir</Button>
             </Panel>
           );
         })}
