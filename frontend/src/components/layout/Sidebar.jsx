@@ -62,11 +62,11 @@ export function Sidebar({ view, setView, collapsed, projects, activeProjectId, o
       <Box sx={{ mt: 'auto', p: 1.5 }}>
         {!collapsed ? (
           <Panel sx={{ p: 1.75, bgcolor: 'background.default' }}>
-            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', letterSpacing: '0.06em' }}>PROYECTO ACTIVO</Typography>
-            <TextField select fullWidth value={active?.id ?? ''} onChange={(e) => onChangeProject(e.target.value)} sx={{ mt: 1 }}
-              slotProps={{ select: { 'aria-label': 'Proyecto activo' } }}>
-              {projects.map((p) => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
-            </TextField>
+            {/* Solo muestra dónde estás; el cambio de proyecto está en la barra superior. */}
+            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', letterSpacing: '0.06em' }}>ESTÁS EN</Typography>
+            <Typography variant="body1" title={active?.name} sx={{ mt: 0.5, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {active?.name ?? 'Sin proyecto'}
+            </Typography>
             <Button fullWidth variant="outlined" startIcon={<Plus size={15} />} onClick={onNewProject}
               sx={{ mt: 1.25, fontWeight: 800, borderColor: 'divider', color: 'text.primary' }}>Nuevo Proyecto</Button>
           </Panel>

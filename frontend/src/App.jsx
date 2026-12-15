@@ -174,7 +174,21 @@ export default function App() {
       )}
       <ConfirmDialog open={!!confirm} title={confirm?.title ?? ''} message={confirm?.message ?? ''}
         onConfirm={runConfirmed} onClose={() => setConfirm(null)} />
-      <Snackbar open={!!toast} autoHideDuration={3500} onClose={() => setToast('')} message={toast} />
+      {/* Aviso estilo pixel: marco de 4 px con esquinas escalonadas, sombra dura y un cuadrito verde. */}
+      <Snackbar open={!!toast} autoHideDuration={3500} onClose={() => setToast('')}>
+        <Box role="status" sx={{
+          display: 'flex', alignItems: 'center', gap: 1.25, m: '4px', px: 2, py: 1.25, minWidth: 240, maxWidth: 380,
+          bgcolor: palette.surface, color: palette.text, fontWeight: 800, fontSize: 14, borderRadius: 0,
+          boxShadow: [
+            `0 -4px 0 0 ${palette.lime}`, `0 4px 0 0 ${palette.lime}`,
+            `-4px 0 0 0 ${palette.lime}`, `4px 0 0 0 ${palette.lime}`,
+            `8px 8px 0 0 ${palette.vault}`,
+          ].join(', '),
+        }}>
+          <Box aria-hidden="true" sx={{ width: 8, height: 8, flexShrink: 0, bgcolor: palette.lime }} />
+          <span>{toast}</span>
+        </Box>
+      </Snackbar>
     </ThemeProvider>
   );
 }
