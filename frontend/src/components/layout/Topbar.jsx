@@ -11,10 +11,14 @@ export function Topbar({ view, api, score, mode, setMode, collapsed, setCollapse
       <IconButton onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? T.expand : T.collapse}>
         {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
       </IconButton>
-      <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography variant="h5" sx={{ lineHeight: 1.15 }}>{T.nav[view]}</Typography>
-        <Typography variant="body2" sx={{ color: 'text.secondary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{T.navHint[view]}</Typography>
-      </Box>
+      <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0, flex: 1 }}>
+        {/* Acento pixel: ancla visual del módulo activo. */}
+        <Box aria-hidden="true" sx={{ width: 6, height: 36, flexShrink: 0, bgcolor: palette.lime }} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="h5" sx={{ lineHeight: 1.15 }}>{T.nav[view]}</Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{T.navHint[view]}</Typography>
+        </Box>
+      </Stack>
       {api && (
         <Chip icon={<Gauge size={15} />} label={`${api.name} ${api.version} · ${score}/100`}
           sx={{ display: { xs: 'none', lg: 'inline-flex' }, maxWidth: 280, flexShrink: 0, fontWeight: 800, bgcolor: palette.soft, color: 'text.primary', '& .MuiChip-icon': { color: palette.brand } }} />
