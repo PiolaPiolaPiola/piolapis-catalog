@@ -89,6 +89,8 @@ export function useCatalog(notify) {
       notify(`Proyecto creado: ${created.name}`);
       return true;
     } catch (e) {
+      // Field errors belong to the dialog, which shows them under each input.
+      if (e instanceof ApiError && Object.keys(e.fields).length) throw e;
       notify(errorMessage(e, 'Algo salió mal. Intenta de nuevo.'));
       return false;
     }

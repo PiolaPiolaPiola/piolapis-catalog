@@ -1,17 +1,26 @@
 import { useState } from 'react';
 import { Stack, Typography, Button, TextField, Alert, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { ApiError } from '../../api/http.js';
 
 export function NewProjectDialog({ onClose, onCreate }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
-  const submit = () => {
+  const submit = async () => {
     if (!name.trim()) {
-      setError('Escribe un nombre para el proyecto.');
+      setFieldErrors({ name: 'Escribe un nombre para el proyecto.' });
       return;
     }
-    onCreate({ name: name.trim(), description: description.trim() });
+    setFieldErrors({});
+    setError('');
+    try {
+      await onCreate({ name: name.trim(), description: description.trim() });
+    } catch (e) {
+      if (e instanceof ApiError && Object.keys(e.fields).length) setFieldErrors(e.fields);
+      else setError(e.message);
+    }
   };
 
   return (
@@ -22,9 +31,11 @@ export function NewProjectDialog({ onClose, onCreate }) {
         <Stack spacing={2}>
           {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}
           <TextField label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} autoFocus
-            placeholder="Ej. Clínica Sonrisa Azul" helperText="Así se verá en la barra superior y en el menú." />
+            error={!!fieldErrors.name} placeholder="Ej. Clínica Sonrisa Azul"
+            helperText={fieldErrors.name ?? 'Así se verá en la barra superior y en el menú.'} />
           <TextField label="Descripción" value={description} onChange={(e) => setDescription(e.target.value)} multiline rows={3}
-            placeholder="¿Qué sistema documentas y quién lo usa?" helperText="Opcional. Ayuda a quien llegue después a entender el proyecto."
+            error={!!fieldErrors.description} placeholder="¿Qué sistema documentas y quién lo usa?"
+            helperText={fieldErrors.description ?? 'Opcional. Ayuda a quien llegue después a entender el proyecto.'}
             slotProps={{ htmlInput: { maxLength: 500 } }} sx={{ '& textarea': { overflowY: 'auto' } }} />
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Cada proyecto tiene sus propias APIs, entidades y estándares.

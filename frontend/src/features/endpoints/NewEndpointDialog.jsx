@@ -11,6 +11,7 @@ export function NewEndpointDialog({ onClose, api, entities, std, onCreate, palet
   const [d, setD] = useState(emptyEndpointDraft('POST'));
   const [format, setFormat] = useState('openapi');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [preview, setPreview] = useState({ content: '', label: '' });
 
   // Debounced preview: the backend builds the document for the candidate endpoint.
@@ -26,11 +27,13 @@ export function NewEndpointDialog({ onClose, api, entities, std, onCreate, palet
 
   const submit = async () => {
     setError('');
+    setFieldErrors({});
     try {
       await onCreate(d);
       onClose();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'No pudimos agregar el endpoint.');
+      if (e instanceof ApiError && Object.keys(e.fields).length) setFieldErrors(e.fields);
+      else setError(e instanceof ApiError ? e.message : 'No pudimos agregar el endpoint.');
     }
   };
 
@@ -44,7 +47,7 @@ export function NewEndpointDialog({ onClose, api, entities, std, onCreate, palet
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 3 }}>
           <Stack spacing={2}>
             {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}
-            <EndpointFields d={d} setD={setD} entities={entities} std={std} prefix={prefix} palette={palette} />
+            <EndpointFields d={d} setD={setD} entities={entities} std={std} prefix={prefix} palette={palette} errors={fieldErrors} />
           </Stack>
           <Stack spacing={1.5}>
             <ToggleButtonGroup exclusive size="small" value={format} onChange={(_, v) => v && setFormat(v)} aria-label="Formato de vista previa">

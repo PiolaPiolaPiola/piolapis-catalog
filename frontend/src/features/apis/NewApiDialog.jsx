@@ -16,6 +16,7 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
   const [form, setForm] = useState(empty);
   const [endpoints, setEndpoints] = useState([emptyEndpointDraft('POST')]);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const version = form.version.trim() || 'v1';
   const basePath = normBase(form.basePath);
   const prefix = apiPrefix(version, basePath, std?.prefix);
@@ -27,14 +28,12 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
 
   const submit = async () => {
     setError('');
-    if (!form.name.trim() || !form.owner.trim()) {
-      setError('Completa el nombre y el dueño de la API.');
-      return;
-    }
-    if (mode === 'contract' && !form.contract.trim()) {
-      setError('Pega o sube el contrato OpenAPI.');
-      return;
-    }
+    const errors = {};
+    if (!form.name.trim()) errors.name = 'Escribe el nombre de la API.';
+    if (!form.owner.trim()) errors.owner = 'Escribe quién responde por la API.';
+    if (mode === 'contract' && !form.contract.trim()) errors.contract = 'Pega o sube el contrato OpenAPI.';
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
     const common = {
       name: form.name.trim(),
       version: form.version.trim(),
@@ -51,7 +50,8 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
       setEndpoints([emptyEndpointDraft('POST')]);
       onClose();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'No pudimos crear la API.');
+      if (e instanceof ApiError && Object.keys(e.fields).length) setFieldErrors(e.fields);
+      else setError(e instanceof ApiError ? e.message : 'No pudimos crear la API.');
     }
   };
 
@@ -74,19 +74,22 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
           <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 800, mb: -1 }}>Servicio (contenedor)</Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr' }, gap: 1.5 }}>
             <TextField label="Nombre de la API" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Ej. Citas" helperText="Cómo se llamará en el catálogo." />
-            <TextField label="Versión" value={form.version} placeholder="v1" helperText="Va en la ruta, por ejemplo /api/v1." onChange={(e) => setForm({ ...form, version: e.target.value })} />
+              error={!!fieldErrors.name} placeholder="Ej. Citas"
+              helperText={fieldErrors.name ?? 'Cómo se llamará en el catálogo.'} />
+            <TextField label="Versión" value={form.version} placeholder="v1" error={!!fieldErrors.version}
+              helperText={fieldErrors.version ?? 'Va en la ruta, por ejemplo /api/v1.'} onChange={(e) => setForm({ ...form, version: e.target.value })} />
           </Box>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5 }}>
-            <TextField label="Dueño" required value={form.owner} placeholder="Ej. Equipo de ventas de Tienda Luna" helperText="Quién responde por la API." onChange={(e) => setForm({ ...form, owner: e.target.value })} />
+            <TextField label="Dueño" required value={form.owner} placeholder="Ej. Equipo de ventas de Tienda Luna" error={!!fieldErrors.owner}
+              helperText={fieldErrors.owner ?? 'Quién responde por la API.'} onChange={(e) => setForm({ ...form, owner: e.target.value })} />
             <TextField select label="Protocolo" value={form.protocol} onChange={(e) => setForm({ ...form, protocol: e.target.value })}>
               <MenuItem value="REST">REST OpenAPI 3.x · activo</MenuItem>
               <MenuItem value="GraphQL" disabled>GraphQL · Próximamente</MenuItem>
               <MenuItem value="SOAP" disabled>SOAP · Próximamente</MenuItem>
             </TextField>
           </Box>
-          <TextField label="Ruta base" value={form.basePath} placeholder="/payments"
-            helperText={`Opcional. Prefijo de todos los endpoints creados aquí: ${prefix}. Puedes omitir la barra inicial.`}
+          <TextField label="Ruta base" value={form.basePath} placeholder="/payments" error={!!fieldErrors.basePath}
+            helperText={fieldErrors.basePath ?? `Opcional. Prefijo de todos los endpoints creados aquí: ${prefix}. Puedes omitir la barra inicial.`}
             onChange={(e) => setForm({ ...form, basePath: e.target.value })}
             slotProps={{ input: { sx: { fontFamily: 'JetBrains Mono, monospace' } } }} />
 
@@ -102,6 +105,7 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
                 {uploadButton('Subir archivo', '.json,.yaml,.yml', 'contract')}
               </Stack>
               <TextField multiline rows={6} fullWidth placeholder={'openapi: "3.1.0"\ninfo:\n  title: ...'} value={form.contract}
+                error={!!fieldErrors.contract} helperText={fieldErrors.contract}
                 onChange={(e) => setForm({ ...form, contract: e.target.value })}
                 slotProps={{ input: { sx: { fontFamily: 'JetBrains Mono, monospace', fontSize: 13 } } }} />
             </Box>
@@ -135,6 +139,7 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
               {uploadButton('Subir archivo', '.md,.txt', 'adr')}
             </Stack>
             <TextField multiline rows={4} fullWidth placeholder="# ADR-001: ..." value={form.adr}
+              error={!!fieldErrors.adr} helperText={fieldErrors.adr}
               onChange={(e) => setForm({ ...form, adr: e.target.value })}
               slotProps={{ htmlInput: { maxLength: 5000 }, input: { sx: { fontFamily: 'JetBrains Mono, monospace', fontSize: 13 } } }} />
           </Box>
