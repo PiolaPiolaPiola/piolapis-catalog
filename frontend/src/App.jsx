@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ThemeProvider, CssBaseline, Box, Typography, Snackbar, Alert, CircularProgress, Stack } from '@mui/material';
+import { ThemeProvider, CssBaseline, Box, Typography, Snackbar, Alert, Stack } from '@mui/material';
+import { PixelSpinner } from './components/common/PixelSpinner.jsx';
 import { palettes } from './theme/palettes.js';
 import { ErrorBoundary } from './components/common/ErrorBoundary.jsx';
 import { buildTheme } from './theme/buildTheme.js';
@@ -142,7 +143,7 @@ export default function App() {
             {loadError && <Alert severity="error" sx={{ borderRadius: '12px', mb: 2 }}>{loadError}</Alert>}
             {!ready && !loadError && (
               <Stack direction="row" alignItems="center" spacing={1.5} role="status" aria-live="polite" sx={{ color: 'text.secondary', fontWeight: 700 }}>
-                <CircularProgress size={20} thickness={5} aria-hidden="true" />
+                <PixelSpinner size={26} color={palette.brand} />
                 <Typography variant="body2" sx={{ fontWeight: 700 }}>Cargando…</Typography>
               </Stack>
             )}
