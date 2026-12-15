@@ -46,6 +46,13 @@ export function GuideView() {
       <Row cells={['Exportar', 'OpenAPI, Postman y guía de integración.']} />
       <Row cells={['Guía', 'Esta página.']} />
 
+      <H>Ejemplos incluidos</H>
+      <P>El proyecto de ejemplo de cada empresa muestra un nivel distinto de cumplimiento. Revisa la Auditoría de cada una para ver por qué.</P>
+      <Row head cells={['Empresa', 'Qué muestra']} />
+      <Row cells={['Clínica Sonrisa Azul', 'Cumplimiento alto: ADR completo, paginación y códigos correctos.']} />
+      <Row cells={['Ferretería El Clavo', 'Cumplimiento alto en datos, con la lista sin paginación en una versión de prueba.']} />
+      <Row cells={['Tienda Luna', 'Cumplimiento bajo: contrato mínimo, sin respuestas ni ADR.']} />
+
       <H>Métodos HTTP que usa la app</H>
       <P>La app habla con su API en el servidor. Estos son los métodos que usa y para qué:</P>
       <Row head cells={['Método', 'Uso en la app']} />
