@@ -77,8 +77,8 @@ export function StandardsView({ draft, setDraft, dirty, onSave, palette }) {
                   helperText="Ejemplo: /api/v1 (la versión se reemplaza por la de cada API)" />
                 <Typography variant="h6" sx={{ mt: 1 }}>{T.pagination}</Typography>
                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
-                  <TextField label={T.pageParam} value={draft.pageParam} onChange={(e) => update({ pageParam: e.target.value })} />
-                  <TextField label={T.sizeParam} value={draft.sizeParam} onChange={(e) => update({ sizeParam: e.target.value })} />
+                  <TextField label={T.pageParam} value={draft.pageParam} placeholder="page" helperText="Nombre del query param de página." onChange={(e) => update({ pageParam: e.target.value })} />
+                  <TextField label={T.sizeParam} value={draft.sizeParam} placeholder="pageSize" helperText="Nombre del query param de tamaño." onChange={(e) => update({ sizeParam: e.target.value })} />
                   <TextField type="number" label={T.defaultSize} value={draft.defaultSize} onChange={(e) => update({ defaultSize: Number(e.target.value) })} />
                   <TextField type="number" label={T.maxSize} value={draft.maxSize} onChange={(e) => update({ maxSize: Number(e.target.value) })} />
                 </Box>

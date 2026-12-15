@@ -53,13 +53,13 @@ export function EndpointFields({ d, setD, entities, std, prefix, palette }) {
           {HTTP_METHODS.map((m) => <MenuItem key={m} value={m}>{m}</MenuItem>)}
         </TextField>
         <TextField label="Ruta relativa" value={d.path} placeholder="/{paymentId}"
-          helperText={`Ruta completa: ${prefix}${d.path}`}
+          helperText={`Usa {nombre} para parámetros de ruta. Ruta completa: ${prefix}${d.path}`}
           onChange={(e) => set({ path: e.target.value })}
           slotProps={{ input: { sx: { fontFamily: 'JetBrains Mono, monospace' } } }} />
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr' }, gap: 1.5 }}>
-        <TextField label="Resumen" value={d.summary} onChange={(e) => set({ summary: e.target.value })} />
-        <TextField select label="Código HTTP" value={d.status} onChange={(e) => set({ status: Number(e.target.value) })}>
+        <TextField label="Resumen" value={d.summary} placeholder="Ej. Crear una cita" helperText="Una frase que explique qué hace." onChange={(e) => set({ summary: e.target.value })} />
+        <TextField select label="Código HTTP" value={d.status} helperText="Código de éxito que devuelve." onChange={(e) => set({ status: Number(e.target.value) })}>
           {[200, 201, 202, 204].map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
         </TextField>
       </Box>

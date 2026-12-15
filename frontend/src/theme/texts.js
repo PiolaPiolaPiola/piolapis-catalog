@@ -5,7 +5,7 @@
 export const T = {
   brand: 'PiolAPIs',
   brandSub: 'Catalog',
-  nav: { projects: 'Proyectos', catalog: 'Catálogo', entities: 'Entidades', standards: 'Estándares', audit: 'Auditoría', export: 'Exportar' },
+  nav: { projects: 'Proyectos', catalog: 'Catálogo', entities: 'Entidades', standards: 'Estándares', audit: 'Auditoría', export: 'Exportar', guide: 'Guía' },
   navHint: {
     projects: 'Tus proyectos: entra a uno para ver sus APIs',
     catalog: 'APIs registradas y explorador de endpoints',
@@ -13,6 +13,7 @@ export const T = {
     standards: 'Reglas de contrato que toda API debe cumplir',
     audit: 'Hallazgos contra estándares y ADR.md',
     export: 'Postman, OpenAPI y guía de integración',
+    guide: 'Cómo usar PiolAPIs Catalog, paso a paso',
   },
   demoMode: 'Modo demo',
   lightMode: 'Cambiar a modo claro',

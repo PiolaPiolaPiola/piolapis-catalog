@@ -28,9 +28,10 @@ export function EditApiDialog({ api, onClose, onSave }) {
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>
           <TextField label="Nombre" value={name} onChange={(e) => setName(e.target.value)} required fullWidth />
-          <TextField label="Responsable" value={owner} onChange={(e) => setOwner(e.target.value)} fullWidth />
+          <TextField label="Responsable" value={owner} onChange={(e) => setOwner(e.target.value)} fullWidth
+            placeholder="Ej. Equipo de agenda" helperText="Quién responde por esta API." />
           <TextField label="Decisiones de arquitectura (ADR)" value={adr} onChange={(e) => setAdr(e.target.value)}
-            multiline rows={4} fullWidth slotProps={{ htmlInput: { maxLength: 5000 } }} helperText="Una decisión por línea. Puedes dejarlo vacío." />
+            multiline rows={4} fullWidth slotProps={{ htmlInput: { maxLength: 5000 } }} placeholder={"# ADR-001: Usar UUID como identificador\n\nDecidimos..."} helperText="Decisiones de arquitectura en Markdown. Una por línea o en bloque." />
           <TextField label="Versión y ruta base" value={`${api.version} ${api.basePath === '/' ? '' : api.basePath}`.trim()}
             disabled fullWidth helperText="No se pueden cambiar: forman parte de la ruta de cada endpoint." />
           {error && <TextField value={error} error fullWidth disabled />}

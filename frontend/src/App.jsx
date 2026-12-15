@@ -8,6 +8,7 @@ import { useCatalog } from './hooks/useCatalog.js';
 import { Sidebar } from './components/layout/Sidebar.jsx';
 import { Topbar } from './components/layout/Topbar.jsx';
 import { EmptyProject } from './features/projects/EmptyProject.jsx';
+import { GuideView } from './features/guide/GuideView.jsx';
 import { NewProjectDialog } from './features/projects/NewProjectDialog.jsx';
 import { NewApiDialog } from './features/apis/NewApiDialog.jsx';
 import { CatalogView } from './features/catalog/CatalogView.jsx';
@@ -22,7 +23,7 @@ import { ConfirmDialog } from './components/common/ConfirmDialog.jsx';
 
 // Rutas por hash: #/catalogo, #/auditoria... Amplify sirve un SPA sin rewrites, así que el hash
 // es la forma que sobrevive a recargar sin configurar el servidor.
-const ROUTES = ['projects', 'catalog', 'entities', 'standards', 'audit', 'export'];
+const ROUTES = ['projects', 'catalog', 'entities', 'standards', 'audit', 'export', 'guide'];
 const viewFromHash = () => {
   const name = window.location.hash.replace(/^#\/?/, '').split('?')[0];
   return ROUTES.includes(name) ? name : 'projects';
@@ -177,6 +178,7 @@ export default function App() {
                 onApply={handleApply} onIgnore={ignoreFinding} ignored={ignored[api.id] ?? []} />
             )}
             {api && view === 'export' && <ExportView api={api} palette={palette} onToast={setToast} />}
+            {view === 'guide' && <GuideView />}
           </Box>
           </ErrorBoundary>
           <Box component="footer" sx={{ mt: 'auto', flexShrink: 0, height: 56, px: { xs: 2, md: 3.5 }, borderTop: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>

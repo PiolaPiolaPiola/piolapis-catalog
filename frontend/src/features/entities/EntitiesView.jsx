@@ -95,7 +95,7 @@ export function EntitiesView({ entities, palette, onToast, actions }) {
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>Campos reutilizables para request y response bodies.</Typography>
           </Box>
           <Stack direction="row" spacing={1}>
-            <TextField placeholder="Nueva entidad" value={newName} onChange={(e) => setNewName(e.target.value)} sx={{ width: 200 }}
+            <TextField placeholder="Ej. Paciente" value={newName} onChange={(e) => setNewName(e.target.value)} sx={{ width: 200 }}
               slotProps={{ htmlInput: { 'aria-label': 'Nombre de la nueva entidad' } }} />
             <Button variant="outlined" startIcon={<Plus size={16} />} onClick={addEntity}
               sx={{ fontWeight: 800, borderColor: 'divider', color: 'text.primary', whiteSpace: 'nowrap' }}>Crear entidad</Button>
@@ -144,7 +144,7 @@ export function EntitiesView({ entities, palette, onToast, actions }) {
                   <TableRow>
                     <TableCell colSpan={6}>
                       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems={{ sm: 'center' }}>
-                        <TextField placeholder="nuevo_campo" value={d.name} sx={{ flex: 1 }}
+                        <TextField placeholder="ej. fecha_nacimiento" value={d.name} sx={{ flex: 1 }} title="Solo letras, números y guion bajo. No empieza con número."
                           onChange={(e) => setDrafts({ ...drafts, [en.id]: { ...d, name: e.target.value } })}
                           slotProps={{ htmlInput: { 'aria-label': `Nombre del campo nuevo en ${en.name}` } }} />
                         <TextField select value={d.type} sx={{ width: 160 }}

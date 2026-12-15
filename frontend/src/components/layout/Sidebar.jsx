@@ -1,5 +1,5 @@
 import { Box, Stack, Typography, Button, IconButton, TextField, MenuItem, Tooltip } from '@mui/material';
-import { Boxes, SlidersHorizontal, ShieldCheck, Download, Plus, Database, FolderKanban } from 'lucide-react';
+import { Boxes, SlidersHorizontal, ShieldCheck, Download, Plus, Database, FolderKanban, BookOpen } from 'lucide-react';
 import { T } from '../../theme/texts.js';
 import { PixelChick } from '../common/PixelChick.jsx';
 import { Panel } from '../common/Panel.jsx';
@@ -14,6 +14,7 @@ export const NAV_ITEMS = [
   { key: 'standards', Icon: SlidersHorizontal, tag: 'Inputs' },
   { key: 'audit', Icon: ShieldCheck, tag: 'Docs' },
   { key: 'export', Icon: Download, tag: 'Código' },
+  { key: 'guide', Icon: BookOpen, tag: 'Ayuda' },
 ];
 
 export function Sidebar({ view, setView, collapsed, projects, activeProjectId, onChangeProject, onNewProject, palette }) {

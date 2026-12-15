@@ -73,11 +73,12 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
 
           <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 800, mb: -1 }}>Servicio (contenedor)</Typography>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr' }, gap: 1.5 }}>
-            <TextField label="Nombre de la API" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            <TextField label="Versión" value={form.version} placeholder="v1" onChange={(e) => setForm({ ...form, version: e.target.value })} />
+            <TextField label="Nombre de la API" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Ej. Citas" helperText="Cómo se llamará en el catálogo." />
+            <TextField label="Versión" value={form.version} placeholder="v1" helperText="Va en la ruta, por ejemplo /api/v1." onChange={(e) => setForm({ ...form, version: e.target.value })} />
           </Box>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5 }}>
-            <TextField label="Dueño" value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} />
+            <TextField label="Dueño" value={form.owner} placeholder="Ej. Equipo de agenda" helperText="Quién responde por la API." onChange={(e) => setForm({ ...form, owner: e.target.value })} />
             <TextField select label="Protocolo" value={form.protocol} onChange={(e) => setForm({ ...form, protocol: e.target.value })}>
               <MenuItem value="REST">REST OpenAPI 3.x · activo</MenuItem>
               <MenuItem value="GraphQL" disabled>GraphQL · Próximamente</MenuItem>
@@ -85,7 +86,7 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
             </TextField>
           </Box>
           <TextField label="Ruta base" value={form.basePath} placeholder="/payments"
-            helperText={`Prefijo de todos los endpoints creados aquí: ${prefix}`}
+            helperText={`Opcional. Prefijo de todos los endpoints creados aquí: ${prefix}. Puedes omitir la barra inicial.`}
             onChange={(e) => setForm({ ...form, basePath: e.target.value })}
             slotProps={{ input: { sx: { fontFamily: 'JetBrains Mono, monospace' } } }} />
 
