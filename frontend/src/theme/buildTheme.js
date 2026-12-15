@@ -54,7 +54,17 @@ export const buildTheme = (mode) => {
           arrow: { color: p.vault, '&::before': { border: `2px solid ${p.lime}` } },
         },
       },
-      MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 12, backgroundColor: p.bg2 } } },
+      // Inputs "hundidos" en oscuro; en claro estos tokens son los mismos de siempre.
+      MuiOutlinedInput: { styleOverrides: { root: {
+        borderRadius: 12, backgroundColor: p.inputBg,
+        '& .MuiOutlinedInput-notchedOutline': { borderColor: p.inputLine },
+        ...(p.focus && {
+          '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: p.focus },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: p.focus, borderWidth: 1 },
+          '&.Mui-focused': { boxShadow: `0 0 0 3px ${p.focus}4D` },
+        }),
+      } } },
+      ...(p.placeholder && { MuiInputBase: { styleOverrides: { input: { '&::placeholder': { color: p.placeholder, opacity: 1 } } } } }),
       MuiSwitch: { styleOverrides: { switchBase: { '&.Mui-checked': { color: p.onLime }, '&.Mui-checked + .MuiSwitch-track': { backgroundColor: p.lime, opacity: 1 } } } },
     },
   });

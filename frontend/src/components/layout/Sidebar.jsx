@@ -22,7 +22,7 @@ export function Sidebar({ view, setView, collapsed, projects, activeProjectId, o
   return (
     <Box component="aside" aria-label="Navegación principal" sx={{
       width, flexShrink: 0, position: 'sticky', top: 0, height: '100vh',
-      bgcolor: 'background.default', borderRight: '1px solid', borderColor: 'divider',
+      bgcolor: palette.chrome, borderRight: '1px solid', borderColor: 'divider',
       display: 'flex', flexDirection: 'column', transition: 'width .2s ease', overflow: 'hidden',
     }}>
       <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: 2, py: 2.25, minHeight: 72 }}>

@@ -6,7 +6,7 @@ export function Topbar({ view, api, score, mode, setMode, collapsed, setCollapse
   return (
     <Stack direction="row" alignItems="center" spacing={2} sx={{
       px: { xs: 2, md: 3.5 }, py: 2, minHeight: 72, borderBottom: '1px solid', borderColor: 'divider',
-      position: 'sticky', top: 0, zIndex: 2, bgcolor: 'background.default',
+      position: 'sticky', top: 0, zIndex: 2, bgcolor: palette.chrome,
     }}>
       <IconButton onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? T.expand : T.collapse}>
         {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
