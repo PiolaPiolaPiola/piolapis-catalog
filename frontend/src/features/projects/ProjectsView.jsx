@@ -35,6 +35,12 @@ export function ProjectsView({ projects, activeProjectId, onOpen, onDelete, onNe
               ...(active && {
                 bgcolor: palette.soft, border: '2px solid', borderColor: palette.lime, transform: 'scale(1.02)',
                 boxShadow: `0 0 0 5px ${palette.lime}33, 0 14px 30px -14px ${palette.lime}`,
+                position: 'relative', overflow: 'hidden',
+                // Franja pixel en el borde superior: bloques lima alternados con espacios.
+                '&::before': {
+                  content: '""', position: 'absolute', left: 0, right: 0, top: 0, height: 6,
+                  background: `repeating-linear-gradient(90deg, ${palette.lime} 0 12px, transparent 12px 18px)`,
+                },
               }),
             }}>
               <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
