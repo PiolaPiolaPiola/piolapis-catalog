@@ -27,7 +27,7 @@ export function Sidebar({ view, setView, collapsed, projects, activeProjectId, o
       display: 'flex', flexDirection: 'column', transition: 'width .2s ease', overflow: 'hidden',
     }}>
       <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: 2, py: 2.25, minHeight: 72 }}>
-        <Box component="img" src="logo.png" alt="Logo de PiolAPIs" sx={{ width: 44, height: 44, objectFit: 'contain', flexShrink: 0 }} />
+        <Box component="img" src="logo.svg" alt="Logo de PiolAPIs" sx={{ width: 44, height: 44, objectFit: 'contain', flexShrink: 0 }} />
         {!collapsed && (
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="h6" sx={{ lineHeight: 1.1, fontSize: 19 }}>{T.brand}</Typography>

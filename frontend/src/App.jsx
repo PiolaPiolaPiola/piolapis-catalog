@@ -182,7 +182,7 @@ export default function App() {
           </Box>
           </ErrorBoundary>
           <Box component="footer" sx={{ mt: 'auto', flexShrink: 0, height: 56, px: { xs: 2, md: 3.5 }, borderTop: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-            <Box component="img" src="logo.png" alt="" aria-hidden="true" sx={{ width: 24, height: 24, objectFit: 'contain' }} />
+            <Box component="img" src="logo.svg" alt="" aria-hidden="true" sx={{ width: 24, height: 24, objectFit: 'contain' }} />
             <Box sx={{ textAlign: 'right', minWidth: 0 }}>
               <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', fontWeight: 700 }}>PiolAPIs Catalog</Typography>
               {/* Firma discreta de la autora, con enlace a su portafolio. */}
