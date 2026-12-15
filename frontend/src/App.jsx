@@ -175,7 +175,7 @@ export default function App() {
       <ConfirmDialog open={!!confirm} title={confirm?.title ?? ''} message={confirm?.message ?? ''}
         onConfirm={runConfirmed} onClose={() => setConfirm(null)} />
       {/* Aviso estilo pixel: marco de 4 px con esquinas escalonadas, sombra dura y un cuadrito verde. */}
-      <Snackbar open={!!toast} autoHideDuration={3500} onClose={() => setToast('')}>
+      <Snackbar open={!!toast} autoHideDuration={3500} onClose={() => setToast('')} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
         <Box role="status" sx={{
           display: 'flex', alignItems: 'center', gap: 1.25, m: '4px', px: 2, py: 1.25, minWidth: 240, maxWidth: 380,
           bgcolor: palette.surface, color: palette.text, fontWeight: 800, fontSize: 14, borderRadius: 0,
