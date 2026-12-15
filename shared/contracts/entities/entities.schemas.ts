@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ENTITY_KINDS, FIELD_TYPES } from '../domain/constants.js';
+import { identifierField } from '../common/formats.schemas.js';
 
 export const entityFieldSchema = z.object({
   name: z.string().min(1),
@@ -26,11 +27,11 @@ export const importEntitiesSchema = z.object({
 });
 
 export const createEntitySchema = z.object({
-  name: z.string().trim().min(1, 'Escribe un nombre para la entidad').max(80),
+  name: identifierField('El nombre de la entidad', 80),
 });
 
 export const addEntityFieldSchema = z.object({
-  name: z.string().trim().min(1, 'Escribe el nombre del campo').max(80),
+  name: identifierField('El nombre del campo', 80),
   type: z.enum(FIELD_TYPES),
 });
 

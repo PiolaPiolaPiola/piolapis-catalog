@@ -25,8 +25,10 @@ async function request(method, path, body) {
   if (res.status === 204) return null;
   const json = await res.json().catch(() => null);
   if (!res.ok) {
+    // Validation errors: show the first concrete message so the user knows what to fix.
+    const firstDetail = json?.error?.details?.[0]?.message;
     throw new ApiError(
-      json?.error?.message ?? 'No pudimos completar la acción. Intenta de nuevo.',
+      firstDetail ?? json?.error?.message ?? 'No pudimos completar la acción. Intenta de nuevo.',
       json?.error?.code ?? 'HTTP_ERROR',
       res.status,
     );

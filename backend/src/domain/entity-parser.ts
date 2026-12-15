@@ -157,21 +157,60 @@ function normalizeEntity(raw: RawEntity, std: Standards, log: string[], kind: 'd
   return { name, table: raw.table, source: kind, fields };
 }
 
+// Import limits: keep one paste from creating an unreasonable amount of data.
+export const MAX_IMPORT_ENTITIES = 200;
+export const MAX_IMPORT_FIELDS_PER_ENTITY = 300;
+
+const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+// Drops names that cannot be stored as identifiers and logs each drop.
+function keepValidNames(raw: RawEntity[], log: string[]): RawEntity[] {
+  const valid: RawEntity[] = [];
+  raw.forEach((entity) => {
+    if (!IDENTIFIER.test(entity.name)) {
+      log.push(`Se omitió la tabla "${entity.name}": el nombre no es un identificador válido.`);
+      return;
+    }
+    const fields = entity.fields.filter((f) => {
+      if (IDENTIFIER.test(f.name)) return true;
+      log.push(`Se omitió el campo "${f.name}" de ${entity.name}: el nombre no es un identificador válido.`);
+      return false;
+    });
+    valid.push({ ...entity, fields });
+  });
+  return valid;
+}
+
 export function extractEntities(
   kind: 'ddl' | 'mermaid' | 'dbml',
   text: string,
   std: Standards
 ): { entities: EntityData[]; log: string[] } {
   const parsers = { ddl: parseDDL, mermaid: parseMermaid, dbml: parseDBML };
-  const raw = parsers[kind](text);
+  const log: string[] = [];
+  const raw = keepValidNames(parsers[kind](text), log);
   if (!raw.length) {
     throw new AppError(
       'NO_ENTITIES_FOUND',
-      'No encontramos tablas o entidades. Revisa que el formato coincida con la opción elegida.',
+      'No encontramos tablas o entidades válidas. Revisa que el formato coincida con la opción elegida y que los nombres no empiecen con número.',
       422
     );
   }
-  const log: string[] = [];
+  if (raw.length > MAX_IMPORT_ENTITIES) {
+    throw new AppError(
+      'IMPORT_TOO_LARGE',
+      `El modelo tiene ${raw.length} entidades; el máximo por importación es ${MAX_IMPORT_ENTITIES}. Divídelo en partes.`,
+      422
+    );
+  }
+  const tooWide = raw.find((r) => r.fields.length > MAX_IMPORT_FIELDS_PER_ENTITY);
+  if (tooWide) {
+    throw new AppError(
+      'IMPORT_TOO_LARGE',
+      `La entidad ${tooWide.name} tiene ${tooWide.fields.length} campos; el máximo es ${MAX_IMPORT_FIELDS_PER_ENTITY}.`,
+      422
+    );
+  }
   const entities = raw.map((r) => normalizeEntity(r, std, log, kind));
   return { entities, log };
 }

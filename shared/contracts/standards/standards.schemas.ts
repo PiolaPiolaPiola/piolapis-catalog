@@ -1,21 +1,31 @@
 import { z } from 'zod';
 import { CASINGS, DATE_FORMATS, ID_FORMATS } from '../domain/constants.js';
+import { FORMAT_PATTERNS, MESSAGES, identifierField } from '../common/formats.schemas.js';
 
 const httpStatus = z.number().int().min(100, 'El código HTTP no es válido').max(599, 'El código HTTP no es válido');
 
-export const standardsSchema = z.object({
-  prefix: z.string().trim().max(120, 'El prefijo es muy largo'),
+const baseStandardsSchema = z.object({
+  prefix: z
+    .string()
+    .trim()
+    .max(120, 'El prefijo es muy largo')
+    .regex(FORMAT_PATTERNS.prefix, MESSAGES.prefix),
   headers: z
     .array(
       z.object({
-        key: z.string().trim().min(1, 'El header necesita un nombre').max(60),
+        key: z
+          .string()
+          .trim()
+          .min(1, 'El header necesita un nombre')
+          .max(60)
+          .regex(FORMAT_PATTERNS.headerName, MESSAGES.headerName),
         required: z.boolean(),
         desc: z.string().trim().max(300),
       })
     )
     .max(30),
-  pageParam: z.string().trim().min(1, 'Escribe el parámetro de página').max(40),
-  sizeParam: z.string().trim().min(1, 'Escribe el parámetro de tamaño').max(40),
+  pageParam: identifierField('El parámetro de página', 40),
+  sizeParam: identifierField('El parámetro de tamaño', 40),
   defaultSize: z.number().int().min(1).max(1000),
   maxSize: z.number().int().min(1).max(1000),
   envelope: z.object({
@@ -38,12 +48,22 @@ export const standardsSchema = z.object({
   errors: z
     .array(
       z.object({
-        code: z.string().trim().min(1, 'Cada error necesita un código').max(60),
+        code: z
+          .string()
+          .trim()
+          .min(1, 'Cada error necesita un código')
+          .max(60)
+          .regex(FORMAT_PATTERNS.errorCode, MESSAGES.errorCode),
         status: z.number().int().min(400, 'Un error usa 4xx o 5xx').max(599, 'Un error usa 4xx o 5xx'),
         message: z.string().trim().max(300),
       })
     )
     .max(50),
+});
+
+export const standardsSchema = baseStandardsSchema.refine((value) => value.defaultSize <= value.maxSize, {
+  message: 'El tamaño por defecto no puede ser mayor que el máximo',
+  path: ['defaultSize'],
 });
 
 export type Standards = z.infer<typeof standardsSchema>;

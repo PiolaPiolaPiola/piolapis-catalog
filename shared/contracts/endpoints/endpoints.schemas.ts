@@ -1,16 +1,17 @@
 import { z } from 'zod';
 import { CASINGS, FIELD_TYPES, HTTP_METHODS } from '../domain/constants.js';
+import { identifierField, optionalIdentifierField, routePathField } from '../common/formats.schemas.js';
 
 export const fieldTypeSchema = z.enum(FIELD_TYPES);
 
 export const pathParamSchema = z.object({
-  name: z.string().min(1).max(80),
+  name: identifierField('El path param', 80),
   type: fieldTypeSchema,
   required: z.boolean(),
 });
 
 export const queryParamSchema = z.object({
-  name: z.string().trim().min(1, 'El query param necesita un nombre').max(80),
+  name: identifierField('El query param', 80),
   type: fieldTypeSchema,
   required: z.boolean(),
   example: z.union([z.string(), z.number(), z.boolean()]).optional(),
@@ -37,13 +38,13 @@ export const endpointSchema = z.object({
 // What the "Nuevo endpoint" and Data-First forms send. The path is relative to the API prefix.
 export const endpointDraftSchema = z.object({
   method: z.enum(HTTP_METHODS),
-  path: z.string().max(300),
+  path: routePathField(300),
   summary: z.string().trim().max(200),
   status: z.number().int().min(100).max(599),
-  reqEntity: z.string().max(120),
-  reqFields: z.array(z.string()).max(200),
-  resEntity: z.string().max(120),
-  resFields: z.array(z.string()).max(200),
+  reqEntity: optionalIdentifierField(120),
+  reqFields: z.array(identifierField('El campo', 80)).max(200),
+  resEntity: optionalIdentifierField(120),
+  resFields: z.array(identifierField('El campo', 80)).max(200),
   pathParams: z.array(pathParamSchema).max(20),
   queryParams: z.array(queryParamSchema).max(50),
 });

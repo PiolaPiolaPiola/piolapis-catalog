@@ -1,14 +1,21 @@
 import { z } from 'zod';
 import { endpointDraftSchema, endpointSchema } from '../endpoints/endpoints.schemas.js';
 import { HTTP_METHODS } from '../domain/constants.js';
+import { FORMAT_PATTERNS, MESSAGES, routePathField } from '../common/formats.schemas.js';
 
 export const protocolSchema = z.literal('REST');
+
+const versionField = z
+  .string()
+  .trim()
+  .max(20, 'La versión es muy larga')
+  .regex(FORMAT_PATTERNS.apiVersion, MESSAGES.apiVersion);
 
 // Contract-First: the OpenAPI text (JSON or YAML) is parsed by the backend.
 const contractApiSchema = z.object({
   mode: z.literal('contract'),
   name: z.string().trim().max(120),
-  version: z.string().trim().max(20),
+  version: versionField,
   owner: z.string().trim().max(120),
   protocol: protocolSchema,
   adr: z.string().max(100_000),
@@ -19,10 +26,10 @@ const contractApiSchema = z.object({
 const dataApiSchema = z.object({
   mode: z.literal('data'),
   name: z.string().trim().max(120),
-  version: z.string().trim().max(20),
+  version: versionField,
   owner: z.string().trim().max(120),
   protocol: protocolSchema,
-  basePath: z.string().trim().max(120),
+  basePath: routePathField(120),
   adr: z.string().max(100_000),
   endpoints: z.array(endpointDraftSchema).max(200),
 });
