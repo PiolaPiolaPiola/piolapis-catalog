@@ -11,14 +11,14 @@ export function Topbar({ view, api, score, mode, setMode, collapsed, setCollapse
       <IconButton onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? T.expand : T.collapse}>
         {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
       </IconButton>
-      {api && (
-        <Chip icon={<Gauge size={15} />} label={`${api.name} ${api.version} · ${score}/100`}
-          sx={{ display: { xs: 'none', lg: 'inline-flex' }, maxWidth: 280, fontWeight: 800, bgcolor: palette.soft, color: 'text.primary', '& .MuiChip-icon': { color: palette.brand } }} />
-      )}
       <Box sx={{ minWidth: 0, flex: 1 }}>
         <Typography variant="h5" sx={{ lineHeight: 1.15 }}>{T.nav[view]}</Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{T.navHint[view]}</Typography>
       </Box>
+      {api && (
+        <Chip icon={<Gauge size={15} />} label={`${api.name} ${api.version} · ${score}/100`}
+          sx={{ display: { xs: 'none', lg: 'inline-flex' }, maxWidth: 280, flexShrink: 0, fontWeight: 800, bgcolor: palette.soft, color: 'text.primary', '& .MuiChip-icon': { color: palette.brand } }} />
+      )}
       {/* Ancho fijo: el nombre largo se corta con elipsis y no mueve el resto de la barra. */}
       <TextField select size="small" label="Proyecto" value={activeProjectId ?? ''} onChange={(e) => onChangeProject(e.target.value)}
         sx={{ width: 240, flex: '0 0 240px', display: { xs: 'none', md: 'block' },

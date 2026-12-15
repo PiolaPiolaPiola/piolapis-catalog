@@ -121,6 +121,7 @@ export function CatalogView({ apis, audits, api, audit, setDemo, setView, palett
           </Box>
         </Panel>
 
+        {endpoint ? (
         <Panel sx={{ position: 'sticky', top: 96 }}>
           <Stack spacing={2}>
             <Stack direction="row" spacing={1.25} alignItems="center" flexWrap="wrap" useFlexGap>
@@ -153,6 +154,12 @@ export function CatalogView({ apis, audits, api, audit, setDemo, setView, palett
             )}
           </Stack>
         </Panel>
+        ) : (
+        <Panel sx={{ textAlign: 'center', py: 5 }}>
+          <Typography variant="h6">Esta API aún no tiene endpoints</Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>Agrega el primero con "Nuevo endpoint".</Typography>
+        </Panel>
+        )}
       </Box>
     </Stack>
   );

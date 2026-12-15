@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ThemeProvider, CssBaseline, Box, Typography, Snackbar, Alert, CircularProgress, Stack } from '@mui/material';
 import { palettes } from './theme/palettes.js';
+import { ErrorBoundary } from './components/common/ErrorBoundary.jsx';
 import { buildTheme } from './theme/buildTheme.js';
 import { useCatalog } from './hooks/useCatalog.js';
 import { Sidebar } from './components/layout/Sidebar.jsx';
@@ -112,6 +113,7 @@ export default function App() {
           <Topbar view={view} api={api} score={audit?.score ?? 0} mode={mode} setMode={setMode}
             collapsed={collapsed} setCollapsed={setCollapsed} palette={palette}
             projects={catalog.projects} activeProjectId={catalog.activeProjectId} onChangeProject={handleChangeProject} />
+          <ErrorBoundary resetKey={`${view}-${catalog.activeProjectId}-${api?.id}`}>
           <Box component="main" sx={{ flex: 1, width: '100%', p: { xs: 2, md: 3.5 }, maxWidth: 1400, mx: 'auto' }}>
             {loadError && <Alert severity="error" sx={{ borderRadius: '12px', mb: 2 }}>{loadError}</Alert>}
             {!ready && !loadError && (
@@ -151,9 +153,10 @@ export default function App() {
             )}
             {api && view === 'export' && <ExportView api={api} palette={palette} onToast={setToast} />}
           </Box>
+          </ErrorBoundary>
           <Box component="footer" sx={{ mt: 'auto', flexShrink: 0, height: 56, px: { xs: 2, md: 3.5 }, borderTop: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+            <Box component="img" src="logo.png" alt="" aria-hidden="true" sx={{ width: 24, height: 24, objectFit: 'contain' }} />
             <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>PiolAPIs Catalog</Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>Datos guardados en el servidor</Typography>
           </Box>
         </Box>
       </Box>

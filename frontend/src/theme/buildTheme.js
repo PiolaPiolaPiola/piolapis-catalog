@@ -22,7 +22,8 @@ export const buildTheme = (mode) => {
       h2: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 600 },
       h3: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 600 },
       h4: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 600 },
-      h6: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 600 },
+      h5: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 700 },
+      h6: { fontFamily: 'Fredoka, Nunito, sans-serif', fontWeight: 700 },
       button: { textTransform: 'none', fontWeight: 800, letterSpacing: '0.01em' },
     },
     components: {
@@ -42,6 +43,17 @@ export const buildTheme = (mode) => {
       MuiTab: { styleOverrides: { root: { fontWeight: 800, minHeight: 44, '&.Mui-focusVisible': { outline: `2px solid ${p.lime}` } } } },
       MuiIconButton: { styleOverrides: { root: { '&:focus-visible': { outline: `3px solid ${p.lime}`, outlineOffset: 2 } } } },
       MuiTextField: { defaultProps: { size: 'small' } },
+      // Tooltips estilo pixel: bordes rectos, borde marcado y sombra dura, con la tipografía monoespaciada de código.
+      MuiTooltip: {
+        styleOverrides: {
+          tooltip: {
+            backgroundColor: p.vault, color: p.codeText, border: `2px solid ${p.lime}`, borderRadius: 0,
+            boxShadow: `4px 4px 0 0 ${p.lime}`, padding: '8px 12px', fontSize: 12.5, fontWeight: 700,
+            fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.02em',
+          },
+          arrow: { color: p.vault, '&::before': { border: `2px solid ${p.lime}` } },
+        },
+      },
       MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 12, backgroundColor: p.bg2 } } },
       MuiSwitch: { styleOverrides: { switchBase: { '&.Mui-checked': { color: p.onLime }, '&.Mui-checked + .MuiSwitch-track': { backgroundColor: p.lime, opacity: 1 } } } },
     },
