@@ -15,6 +15,7 @@ export function useCatalog(notify) {
   const [workspace, setWorkspace] = useState(null); // { standards, entities, apis, audits }
   const [draft, setDraft] = useState(null);         // borrador del configurador de estándares
   const [loadError, setLoadError] = useState('');
+  const [ready, setReady] = useState(false);       // true once the first project list has arrived
   const [demo, setDemo] = useState(undefined);
   const [selectedEndpoint, setSelectedEndpoint] = useState(0);
 
@@ -63,6 +64,8 @@ export function useCatalog(notify) {
         if (list.length) await openProject(list[0].id);
       } catch (e) {
         setLoadError(errorMessage(e, 'No pudimos conectarnos con el servidor.'));
+      } finally {
+        setReady(true);
       }
     })();
     // Solo al montar: la carga inicial no depende de cambios posteriores.
@@ -136,6 +139,42 @@ export function useCatalog(notify) {
     notify(`API registrada: ${created.name} ${created.version}`);
   };
 
+  // Borrados y ediciones. Cada uno vuelve a leer lo que cambió para que la pantalla no quede desfasada.
+  const deleteProject = async (id) => {
+    await catalog.deleteProject(id);
+    const list = await refreshProjects();
+    if (list.length) {
+      await openProject(list[0].id);
+    } else {
+      setActiveProjectId(null);
+      setWorkspace(null);
+      setDraft(null);
+      setDemo(undefined);
+    }
+    notify('Proyecto eliminado');
+  };
+
+  const deleteApi = async (id) => {
+    await catalog.deleteApi(id);
+    const ws = await reloadWorkspace();
+    setDemo(ws.apis[0]?.id);
+    setSelectedEndpoint(0);
+    notify('API eliminada');
+  };
+
+  const updateApi = async (id, input) => {
+    await catalog.updateApi(id, input);
+    await reloadWorkspace();
+    notify('API actualizada');
+  };
+
+  const deleteEndpoint = async (apiId, endpointId) => {
+    await catalog.deleteEndpoint(apiId, endpointId);
+    await reloadWorkspace();
+    setSelectedEndpoint(0);
+    notify('Endpoint eliminado');
+  };
+
   const entityActions = {
     importEntities: async (kind, text) => {
       const result = await catalog.importEntities(activeProjectId, { kind, text });
@@ -161,9 +200,10 @@ export function useCatalog(notify) {
   };
 
   return {
-    projects, project, activeProjectId, workspace, loadError,
+    projects, project, activeProjectId, workspace, loadError, ready,
     apis, entities, applied, audits, api, audit, dirty,
     draft, setDraft, demo, setDemo: changeDemo, selectedEndpoint, setSelectedEndpoint,
     changeProject, addProject, saveStandards, applyFix, addEndpoint, createApi, entityActions,
+    deleteProject, deleteApi, updateApi, deleteEndpoint,
   };
 }

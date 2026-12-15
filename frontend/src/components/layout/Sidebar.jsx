@@ -1,5 +1,5 @@
 import { Box, Stack, Typography, Button, IconButton, TextField, MenuItem, Tooltip } from '@mui/material';
-import { Boxes, SlidersHorizontal, ShieldCheck, Download, Plus, Database } from 'lucide-react';
+import { Boxes, SlidersHorizontal, ShieldCheck, Download, Plus, Database, FolderKanban } from 'lucide-react';
 import { T } from '../../theme/texts.js';
 import { Panel } from '../common/Panel.jsx';
 
@@ -7,6 +7,7 @@ import { Panel } from '../common/Panel.jsx';
  * Barra lateral y cabecera
  * ------------------------------------------------------------------ */
 export const NAV_ITEMS = [
+  { key: 'projects', Icon: FolderKanban },
   { key: 'catalog', Icon: Boxes },
   { key: 'entities', Icon: Database },
   { key: 'standards', Icon: SlidersHorizontal },

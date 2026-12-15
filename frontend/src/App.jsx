@@ -14,11 +14,14 @@ import { NewEndpointDialog } from './features/endpoints/NewEndpointDialog.jsx';
 import { StandardsView } from './features/standards/StandardsView.jsx';
 import { AuditView } from './features/audit/AuditView.jsx';
 import { ExportView } from './features/export/ExportView.jsx';
+import { ProjectsView } from './features/projects/ProjectsView.jsx';
+import { EditApiDialog } from './features/apis/EditApiDialog.jsx';
+import { ConfirmDialog } from './components/common/ConfirmDialog.jsx';
 
 export default function App() {
   // Interfaz: tema, vista, menú, diálogos, selección de hallazgo y avisos.
   const [mode, setMode] = useState('light');
-  const [view, setView] = useState('catalog');
+  const [view, setView] = useState('projects');
   const [collapsed, setCollapsed] = useState(false);
   const [focusFinding, setFocusFinding] = useState(null);
   const [ignored, setIgnored] = useState({});
@@ -26,15 +29,18 @@ export default function App() {
   const [newEndpointOpen, setNewEndpointOpen] = useState(false);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [toast, setToast] = useState('');
+  const [editApiOpen, setEditApiOpen] = useState(false);
+  const [confirm, setConfirm] = useState(null); // { title, message, action } de la confirmación pendiente
 
   const palette = palettes[mode];
   const theme = useMemo(() => buildTheme(mode), [mode]);
 
   // Datos y acciones del backend.
   const catalog = useCatalog(setToast);
-  const { project, api, audit, apis, audits, entities, applied, draft, dirty, workspace, loadError } = catalog;
+  const { project, api, audit, apis, audits, entities, applied, draft, dirty, workspace, loadError, ready, projects } = catalog;
 
-  const needsApi = view !== 'entities' && view !== 'standards';
+  const needsApi = ['catalog', 'audit', 'export'].includes(view);
+  const endpoint = api?.endpoints[catalog.selectedEndpoint] ?? api?.endpoints[0];
   const ignoreFinding = (id) => setIgnored({ ...ignored, [api.id]: [...(ignored[api.id] ?? []), id] });
 
   const handleApply = async (finding) => {
@@ -49,6 +55,41 @@ export default function App() {
     setFocusFinding(null);
     catalog.changeProject(id);
   };
+
+  // Abre un proyecto desde la lista y pasa al catálogo.
+  const handleOpenProject = (id) => {
+    handleChangeProject(id);
+    setView('catalog');
+  };
+
+  // Ejecuta el borrado confirmado. Si falla, el aviso explica por qué y el diálogo se cierra.
+  const runConfirmed = async () => {
+    const pending = confirm;
+    setConfirm(null);
+    try {
+      await pending.action();
+    } catch (e) {
+      setToast(e.message ?? 'No pudimos completar la acción.');
+    }
+  };
+
+  const askDeleteProject = (p) => setConfirm({
+    title: `Eliminar ${p.name}`,
+    message: `Se borran el proyecto, sus ${p.apiCount} APIs, sus entidades y sus estándares. No se puede deshacer.`,
+    action: () => catalog.deleteProject(p.id),
+  });
+
+  const askDeleteApi = () => setConfirm({
+    title: `Eliminar ${api.name}`,
+    message: `Se borra la API con sus ${api.endpoints.length} endpoints. No se puede deshacer.`,
+    action: () => catalog.deleteApi(api.id),
+  });
+
+  const askDeleteEndpoint = () => endpoint && setConfirm({
+    title: 'Eliminar endpoint',
+    message: `Se borra ${endpoint.method} ${endpoint.path}. No se puede deshacer.`,
+    action: () => catalog.deleteEndpoint(api.id, endpoint.id),
+  });
 
   const handleChangeDemo = (id) => {
     catalog.setDemo(id);
@@ -68,10 +109,19 @@ export default function App() {
             projects={catalog.projects} activeProjectId={catalog.activeProjectId} onChangeProject={handleChangeProject} />
           <Box component="main" sx={{ flex: 1, width: '100%', p: { xs: 2, md: 3.5 }, maxWidth: 1400, mx: 'auto' }}>
             {loadError && <Alert severity="error" sx={{ borderRadius: '12px', mb: 2 }}>{loadError}</Alert>}
-            {!workspace && !loadError && (
+            {!ready && !loadError && (
               <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 700 }}>Cargando…</Typography>
             )}
-            {workspace && !project && <EmptyProject project={{ name: '' }} onNew={() => setNewProjectOpen(true)} palette={palette} />}
+            {ready && view === 'projects' && (
+              <ProjectsView projects={projects} activeProjectId={catalog.activeProjectId} onOpen={handleOpenProject}
+                onDelete={askDeleteProject} onNew={() => setNewProjectOpen(true)} palette={palette} />
+            )}
+            {ready && view !== 'projects' && !project && (
+              <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 700 }}>
+                Primero crea o elige un proyecto.{' '}
+                <Box component="span" onClick={() => setView('projects')} sx={{ color: 'primary.main', cursor: 'pointer', textDecoration: 'underline' }}>Ir a Proyectos</Box>
+              </Typography>
+            )}
             {workspace && view === 'entities' && (
               <EntitiesView entities={entities} palette={palette} onToast={setToast} actions={catalog.entityActions} />
             )}
@@ -84,7 +134,8 @@ export default function App() {
             {api && view === 'catalog' && (
               <CatalogView apis={apis} audits={audits} api={api} audit={audit} setDemo={handleChangeDemo} setView={setView} palette={palette}
                 selectedEndpoint={catalog.selectedEndpoint} setSelectedEndpoint={catalog.setSelectedEndpoint}
-                onNew={() => setNewApiOpen(true)} onNewEndpoint={() => setNewEndpointOpen(true)} />
+                onNew={() => setNewApiOpen(true)} onNewEndpoint={() => setNewEndpointOpen(true)}
+                onEditApi={() => setEditApiOpen(true)} onDeleteApi={askDeleteApi} onDeleteEndpoint={askDeleteEndpoint} />
             )}
             {api && view === 'audit' && audit && (
               <AuditView api={api} audit={audit} palette={palette} focusFinding={focusFinding} setFocusFinding={setFocusFinding}
@@ -107,6 +158,11 @@ export default function App() {
           onCreate={catalog.addEndpoint} palette={palette} />
       )}
       {newProjectOpen && <NewProjectDialog onClose={() => setNewProjectOpen(false)} onCreate={handleAddProject} />}
+      {editApiOpen && api && (
+        <EditApiDialog api={api} onClose={() => setEditApiOpen(false)} onSave={(input) => catalog.updateApi(api.id, input)} />
+      )}
+      <ConfirmDialog open={!!confirm} title={confirm?.title ?? ''} message={confirm?.message ?? ''}
+        onConfirm={runConfirmed} onClose={() => setConfirm(null)} />
       <Snackbar open={!!toast} autoHideDuration={3500} onClose={() => setToast('')} message={toast} />
     </ThemeProvider>
   );

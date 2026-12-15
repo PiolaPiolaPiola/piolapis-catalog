@@ -5,8 +5,9 @@
 export const T = {
   brand: 'PiolAPIs',
   brandSub: 'Catalog',
-  nav: { catalog: 'Catálogo', entities: 'Entidades', standards: 'Estándares', audit: 'Auditoría', export: 'Exportar' },
+  nav: { projects: 'Proyectos', catalog: 'Catálogo', entities: 'Entidades', standards: 'Estándares', audit: 'Auditoría', export: 'Exportar' },
   navHint: {
+    projects: 'Tus proyectos: entra a uno para ver sus APIs',
     catalog: 'APIs registradas y explorador de endpoints',
     entities: 'Diccionario de entidades y campos reutilizables',
     standards: 'Reglas de contrato que toda API debe cumplir',

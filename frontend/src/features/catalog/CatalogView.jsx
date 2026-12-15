@@ -1,5 +1,5 @@
-import { Box, Stack, Typography, Paper, Button, Chip, Divider } from '@mui/material';
-import { Plus, ArrowRight, CircleCheck, CircleX } from 'lucide-react';
+import { Box, Stack, Typography, Paper, Button, Chip, Divider, IconButton, Tooltip } from '@mui/material';
+import { Plus, ArrowRight, CircleCheck, CircleX, Pencil, Trash2 } from 'lucide-react';
 import { T } from '../../theme/texts.js';
 import { PixelMeter } from '../../components/common/PixelMeter.jsx';
 import { MethodBadge } from '../../components/common/MethodBadge.jsx';
@@ -11,7 +11,7 @@ import { pathParamsFor, requestUrl } from '../../lib/endpoints.js';
 /* ------------------------------------------------------------------ *
  * Vista 1: Catálogo y explorador de endpoints
  * ------------------------------------------------------------------ */
-export function CatalogView({ apis, audits, api, audit, setDemo, setView, palette, selectedEndpoint, setSelectedEndpoint, onNew, onNewEndpoint }) {
+export function CatalogView({ apis, audits, api, audit, setDemo, setView, palette, selectedEndpoint, setSelectedEndpoint, onNew, onNewEndpoint, onEditApi, onDeleteApi, onDeleteEndpoint }) {
   const endpoint = api.endpoints[selectedEndpoint] ?? api.endpoints[0];
   const endpointState = audit.endpointStates[selectedEndpoint] ?? 'pass';
 
@@ -20,7 +20,11 @@ export function CatalogView({ apis, audits, api, audit, setDemo, setView, palett
       <Box>
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
           <Typography variant="overline" sx={{ color: 'text.secondary', fontWeight: 800 }}>{T.apisRegistered} · {apis.length}</Typography>
-          <Button variant="contained" color="primary" startIcon={<Plus size={16} />} onClick={onNew} sx={{ fontWeight: 800 }}>{T.newApi}</Button>
+          <Stack direction="row" spacing={1}>
+            <Button size="small" color="error" variant="outlined" startIcon={<Trash2 size={15} />} onClick={onDeleteApi}
+              sx={{ fontWeight: 800, whiteSpace: 'nowrap' }}>Eliminar API</Button>
+            <Button variant="contained" color="primary" startIcon={<Plus size={16} />} onClick={onNew} sx={{ fontWeight: 800 }}>{T.newApi}</Button>
+          </Stack>
         </Stack>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5 }}>
           {apis.map((a) => {
@@ -74,8 +78,17 @@ export function CatalogView({ apis, audits, api, audit, setDemo, setView, palett
               <Typography variant="h6">{T.endpoints}</Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>{api.name} · {api.endpoints.length}</Typography>
             </Box>
-            <Stack direction="row" spacing={1.5} alignItems="center">
+            <Stack direction="row" spacing={1} alignItems="center">
               <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, display: { xs: 'none', lg: 'block' } }}>{T.endpointsHint}</Typography>
+              <Tooltip title="Editar datos de la API">
+                <IconButton size="small" aria-label="Editar datos de la API" onClick={onEditApi}><Pencil size={16} /></IconButton>
+              </Tooltip>
+              <Tooltip title="Eliminar el endpoint seleccionado">
+                <span>
+                  <IconButton size="small" color="error" aria-label="Eliminar endpoint seleccionado" onClick={onDeleteEndpoint}
+                    disabled={!endpoint}><Trash2 size={16} /></IconButton>
+                </span>
+              </Tooltip>
               <Button size="small" variant="outlined" startIcon={<Plus size={15} />} onClick={onNewEndpoint}
                 sx={{ fontWeight: 800, borderColor: 'divider', color: 'text.primary', whiteSpace: 'nowrap' }}>Nuevo endpoint</Button>
             </Stack>

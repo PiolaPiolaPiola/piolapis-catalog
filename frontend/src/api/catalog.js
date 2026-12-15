@@ -10,7 +10,10 @@ export const saveStandards = (projectId, standards) => http.put(`/projects/${pro
 
 // APIs and endpoints
 export const createApi = (projectId, input) => http.post(`/projects/${projectId}/apis`, input);
+export const updateApi = (apiId, input) => http.patch(`/apis/${apiId}`, input);
+export const deleteApi = (apiId) => http.del(`/apis/${apiId}`);
 export const addEndpoint = (apiId, draft) => http.post(`/apis/${apiId}/endpoints`, draft);
+export const deleteEndpoint = (apiId, endpointId) => http.del(`/apis/${apiId}/endpoints/${endpointId}`);
 export const previewEndpoint = (apiId, draft, format) => http.post(`/apis/${apiId}/endpoints/preview`, { draft, format });
 
 // Audit
