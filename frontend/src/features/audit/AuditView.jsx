@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Box, Stack, Typography, Paper, Button, Chip, ToggleButton, ToggleButtonGroup, Pagination } from '@mui/material';
-import { Sparkles, WandSparkles, CircleCheck } from 'lucide-react';
+import { Sparkles, WandSparkles } from 'lucide-react';
+import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { T } from '../../theme/texts.js';
 import { PixelMeter } from '../../components/common/PixelMeter.jsx';
 import { Panel } from '../../components/common/Panel.jsx';
@@ -10,6 +11,8 @@ import { PiolaBadgesPanel } from '../../components/pixel/PiolaBadgesPanel.jsx';
  * Vista 3: Auditoría híbrida
  * ------------------------------------------------------------------ */
 export function AuditView({ api, audit, palette, focusFinding, setFocusFinding, onApply, onIgnore, ignored }) {
+  // Sin ADR cargado, el backend guarda un marcador: se muestra el pollito en vez del texto.
+  const adrEmpty = !api.adr?.length || (api.adr.length === 1 && api.adr[0] === '(sin ADR.md cargado)');
   const [filter, setFilter] = useState('all');
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 1;
@@ -60,12 +63,12 @@ export function AuditView({ api, audit, palette, focusFinding, setFocusFinding, 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: 'minmax(0, 1fr) minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
         <Panel sx={{ p: 0, overflow: 'hidden' }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 2.5, minHeight: 64, borderBottom: '1px solid', borderColor: 'divider' }}>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="h6" sx={{ fontSize: 17 }}>Decisiones de arquitectura</Typography>
-              <Typography variant="body2" noWrap sx={{ color: 'text.secondary' }}>{api.name}</Typography>
-            </Box>
+            <Typography variant="h6" sx={{ fontSize: 17 }} noWrap>ADR.md · {api.name}</Typography>
           </Stack>
-          <Box component="pre" aria-label={T.adrDoc} sx={{ m: 0, py: 1.5, overflow: 'auto', maxHeight: 560, fontFamily: 'JetBrains Mono, monospace', fontSize: 13, lineHeight: 1.75 }}>
+          {adrEmpty ? (
+          <EmptyState title="Sin ADR.md cargado" hint="Agrega decisiones de arquitectura para medir la alineación de esta API." size={64} />
+        ) : (
+        <Box component="pre" aria-label={T.adrDoc} sx={{ m: 0, py: 1.5, overflow: 'auto', maxHeight: 560, fontFamily: 'JetBrains Mono, monospace', fontSize: 13, lineHeight: 1.75 }}>
             {api.adr.map((text, i) => {
               const n = i + 1;
               const hit = highlightLines.has(n);
@@ -82,6 +85,7 @@ export function AuditView({ api, audit, palette, focusFinding, setFocusFinding, 
               );
             })}
           </Box>
+        )}
         </Panel>
 
         <Stack spacing={1.5}>
@@ -99,9 +103,7 @@ export function AuditView({ api, audit, palette, focusFinding, setFocusFinding, 
 
           {visible.length === 0 && (
             <Panel sx={{ textAlign: 'center', py: 4 }}>
-              <CircleCheck size={36} color={palette.pass} aria-hidden="true" />
-              <Typography variant="h6" sx={{ mt: 1 }}>{T.noFindings}</Typography>
-              <Typography variant="body2" sx={{ color: 'text.secondary' }}>{T.noFindingsHint}</Typography>
+              <EmptyState title={T.noFindings} hint={T.noFindingsHint} size={64} />
             </Panel>
           )}
 

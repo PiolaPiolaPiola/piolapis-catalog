@@ -13,10 +13,10 @@ export function ChickMascot({ size = 36 }) {
       style={{ display: 'block', flexShrink: 0, overflow: 'visible' }}
     >
       <style>{`
-        @keyframes chick-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-        @keyframes chick-flap { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(14deg); } }
-        .chick-body { animation: chick-bob 2.4s ease-in-out infinite; }
-        .chick-wing { transform-origin: 24px 36px; animation: chick-flap 1.2s ease-in-out infinite; }
+        @keyframes chick-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-5px) rotate(-4deg); } 50% { transform: translateY(0) rotate(0deg); } 75% { transform: translateY(-5px) rotate(4deg); } }
+        @keyframes chick-flap { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(30deg); } }
+        .chick-body { transform-origin: 32px 54px; animation: chick-bob 1.1s ease-in-out infinite; }
+        .chick-wing { transform-origin: 24px 36px; animation: chick-flap 0.55s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .chick-body, .chick-wing { animation: none; } }
       `}</style>
       <g className="chick-body">

@@ -1,5 +1,6 @@
 import { Box, Stack, Typography, Paper, Button, Chip, Divider, IconButton, Tooltip } from '@mui/material';
 import { Plus, ArrowRight, CircleCheck, CircleX, Pencil, Trash2 } from 'lucide-react';
+import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { T } from '../../theme/texts.js';
 import { PixelMeter } from '../../components/common/PixelMeter.jsx';
 import { MethodBadge } from '../../components/common/MethodBadge.jsx';
@@ -157,7 +158,7 @@ export function CatalogView({ apis, audits, api, audit, setDemo, setView, palett
         </Panel>
         ) : (
         <Panel sx={{ textAlign: 'center', py: 5 }}>
-          <Typography variant="h6">Esta API aún no tiene endpoints</Typography>
+          <EmptyState title="Esta API aún no tiene endpoints" hint='Agrega el primero con "Nuevo endpoint".' size={64} />
           <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>Agrega el primero con "Nuevo endpoint".</Typography>
         </Panel>
         )}

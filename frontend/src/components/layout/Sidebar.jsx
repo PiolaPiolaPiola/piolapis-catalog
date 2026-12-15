@@ -8,9 +8,9 @@ import { Panel } from '../common/Panel.jsx';
  * Barra lateral y cabecera
  * ------------------------------------------------------------------ */
 export const NAV_ITEMS = [
-  { key: 'projects', Icon: FolderKanban },
-  { key: 'catalog', Icon: Boxes },
-  { key: 'entities', Icon: Database },
+  { key: 'projects', Icon: FolderKanban, tag: 'Espacios' },
+  { key: 'catalog', Icon: Boxes, tag: 'APIs' },
+  { key: 'entities', Icon: Database, tag: 'Modelo' },
   { key: 'standards', Icon: SlidersHorizontal, tag: 'Inputs' },
   { key: 'audit', Icon: ShieldCheck, tag: 'Docs' },
   { key: 'export', Icon: Download, tag: 'Código' },
