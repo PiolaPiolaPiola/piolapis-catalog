@@ -49,9 +49,9 @@ export function GuideView() {
       <H>Ejemplos incluidos</H>
       <P>El proyecto de ejemplo de cada empresa muestra un nivel distinto de cumplimiento. Revisa la Auditoría de cada una para ver por qué.</P>
       <Row head cells={['Empresa', 'Qué muestra']} />
-      <Row cells={['Clínica Sonrisa Azul', 'Cumplimiento alto (100): ADR completo, paginación y códigos correctos.']} />
-      <Row cells={['Ferretería El Clavo', 'Cumplimiento medio (76): headers declarados, pero sin sobre en todas las respuestas ni paginación.']} />
-      <Row cells={['Tienda Luna', 'Cumplimiento bajo (63): contrato mínimo, sin respuestas, ADR ni headers.']} />
+      <Row cells={['Clínica Sonrisa Azul', 'Estandarizada (100): ADR completo, paginación y códigos correctos.']} />
+      <Row cells={['Ferretería El Clavo', 'Sólida (76): headers declarados, pero sin sobre en todas las respuestas ni paginación.']} />
+      <Row cells={['Tienda Luna', 'En progreso (63): contrato mínimo, sin respuestas, ADR ni headers.']} />
 
       <H>Métodos HTTP que usa la app</H>
       <P>La app habla con su API en el servidor. Estos son los métodos que usa y para qué:</P>

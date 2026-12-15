@@ -147,7 +147,7 @@ export function CatalogView({ apis, audits, api, audit, setDemo, setView, palett
             <CodeBlock palette={palette} label={T.curl}
               code={`curl -X ${endpoint.method} "${requestUrl(endpoint)}" \\\n${endpoint.headers.map((h) => `  -H "${h}: ${h === 'Authorization' ? 'Bearer $TOKEN' : '$(uuidgen)'}"`).join(' \\\n')}${endpoint.body ? ` \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(endpoint.body)}'` : ''}`} />
             <CodeBlock palette={palette} label={T.response}
-              code={JSON.stringify({ success: endpointState !== 'error', data: endpoint.response ?? endpoint.body ?? {}, meta: {}, errors: [] }, null, 2)} maxHeight={220} />
+              code={JSON.stringify({ success: endpoint.status < 400, data: endpoint.response ?? endpoint.body ?? {}, meta: {}, errors: [] }, null, 2)} maxHeight={220} />
             {audit.findings.some((f) => f.epIndex === selectedEndpoint) && (
               <Button variant="outlined" endIcon={<ArrowRight size={16} />} onClick={() => setView('audit')}
                 sx={{ alignSelf: 'flex-start', borderColor: 'divider', color: 'text.primary', fontWeight: 800 }}>
