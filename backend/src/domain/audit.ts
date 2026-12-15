@@ -204,9 +204,22 @@ export function auditContract(api: AuditInput, std: Standards, entities: EntityD
     f.adrRef = f.adrLine ? `ADR · línea ${f.adrLine}` : 'Sin referencia en ADR';
   });
 
-  const sum = (list: AuditFinding[]) => list.reduce((acc, f) => acc + f.weight, 0);
-  const standardsScore = Math.max(0, 100 - sum(findings));
-  const adrScore = Math.max(0, 100 - sum(findings.filter((f) => f.adr)));
+  // Each rule costs its weight once, scaled by the share of endpoints it breaks.
+  // Charging every finding on its own would let one missing header on five endpoints zero the score.
+  const total = Math.max(1, api.endpoints.length);
+  const penalty = (list: AuditFinding[]) => {
+    const byRule = new Map<string, { weight: number; endpoints: Set<number> }>();
+    for (const f of list) {
+      const entry = byRule.get(f.rule) ?? { weight: f.weight, endpoints: new Set<number>() };
+      entry.endpoints.add(f.epIndex);
+      byRule.set(f.rule, entry);
+    }
+    let sum = 0;
+    for (const { weight, endpoints } of byRule.values()) sum += weight * (endpoints.size / total);
+    return sum;
+  };
+  const standardsScore = Math.max(0, Math.round(100 - penalty(findings)));
+  const adrScore = Math.max(0, Math.round(100 - penalty(findings.filter((f) => f.adr))));
   const score = Math.min(standardsScore, adrScore);
   const endpointStates = api.endpoints.map((_, i) => {
     const mine = findings.filter((f) => f.epIndex === i);
