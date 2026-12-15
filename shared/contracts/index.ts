@@ -1,5 +1,6 @@
 export * from './common/formats.schemas.js';
 export * from './common/security.schemas.js';
+export * from './common/routes.js';
 export * from './common/errors.schemas.js';
 export * from './common/pagination.schemas.js';
 export * from './common/ids.schemas.js';

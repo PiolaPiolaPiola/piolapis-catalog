@@ -1,4 +1,5 @@
 import type { EndpointDraft, PathParam, Standards } from '../../../shared/contracts/index.js';
+import { apiRoot } from '../../../shared/contracts/index.js';
 import type { EndpointData, EntityData } from './types.js';
 import { ep } from './endpoint-defaults.js';
 import { sampleFor } from './text-utils.js';
@@ -17,8 +18,8 @@ export function pathParamsFor(path: string, saved: PathParam[] = []): PathParam[
   );
 }
 
-export function apiPrefix(version: string, basePath = ''): string {
-  return `/api/${version}${basePath}`;
+export function apiPrefix(version: string, basePath = '', stdPrefix = '/api/v1'): string {
+  return `${apiRoot(stdPrefix, version)}${basePath}`;
 }
 
 // Normalizes the base path typed in the dialog: "payments" → "/payments", trailing slashes removed.

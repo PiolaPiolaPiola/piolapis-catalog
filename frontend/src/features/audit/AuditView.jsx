@@ -18,7 +18,7 @@ export function AuditView({ api, audit, palette, focusFinding, setFocusFinding, 
 
   const visible = audit.findings.filter((f) => {
     if (ignored.includes(f.id)) return false;
-    if (filter === 'all' || filter === 'ai') return true;
+    if (filter === 'all') return true;
     return f.severity === filter;
   });
   const hiddenCount = audit.findings.filter((f) => ignored.includes(f.id)).length;

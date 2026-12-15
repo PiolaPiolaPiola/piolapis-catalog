@@ -1,4 +1,5 @@
 import type { AuditFinding, AuditPatch, Standards } from '../../../shared/contracts/index.js';
+import { apiRoot } from '../../../shared/contracts/index.js';
 import { ADR_KEYWORDS, RULE_META, scoreLevel } from './rules.js';
 import { inferType, toCasing, typeFamily } from './text-utils.js';
 import type { EndpointData, EntityData } from './types.js';
@@ -24,7 +25,7 @@ export interface AuditComputation {
 // Full evaluation of one contract against the project's standards and entity dictionary.
 export function auditContract(api: AuditInput, std: Standards, entities: EntityData[] = []): AuditComputation {
   const findings: AuditFinding[] = [];
-  const expectedBase = `${std.prefix.replace(/\/v\d+.*$/, '') || ''}/${api.version}`;
+  const expectedBase = apiRoot(std.prefix, api.version);
 
   const add = (
     rule: string,
@@ -110,6 +111,24 @@ export function auditContract(api: AuditInput, std: Standards, entities: EntityD
         fixCode: `POST ${flatPath}\n{ "paymentId": "...", "amount": 400 }`,
         detail: 'El recurso debe tener su propio identificador y ruta.',
       });
+    }
+
+    // Collection GETs (no path parameter) must declare the paging params of the standards
+    if (e.method === 'GET' && !e.path.includes('{')) {
+      const declared = new Set(e.queryParams.map((q) => q.name));
+      const missing = [std.pageParam, std.sizeParam].filter((name) => !declared.has(name));
+      if (missing.length) {
+        const params = [
+          { name: std.pageParam, type: 'integer' as const, required: false, example: 1 },
+          { name: std.sizeParam, type: 'integer' as const, required: false, example: std.defaultSize },
+        ].filter((p) => missing.includes(p.name));
+        add('STD-PAG-01', index, e, `Faltan ${missing.join(' y ')} en "${e.summary}"`, {
+          patch: { type: 'addQueryParams', params },
+          fixLabel: `Agregar ${missing.join(' y ')}`,
+          fixCode: params.map((p) => `${p.name}=${p.example}`).join('&'),
+          detail: `Los listados paginan con ${std.pageParam} y ${std.sizeParam}: por defecto ${std.defaultSize} elementos, máximo ${std.maxSize}.`,
+        });
+      }
     }
 
     // Route prefix of the declared version

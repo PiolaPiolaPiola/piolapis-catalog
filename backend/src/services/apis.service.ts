@@ -67,8 +67,8 @@ async function buildContractFromInput(
   }
   const version = input.version.trim() || 'v1';
   const basePath = normalizeBasePath(input.basePath);
-  const prefix = apiPrefix(version, basePath);
   const std = await loadStandards(projectId);
+  const prefix = apiPrefix(version, basePath, std.prefix);
   const entities = toEntityData(await loadEntities(projectId));
   const endpoints = input.endpoints.map((d) => draftToEndpoint(d, entities, std, prefix));
   const keys = endpoints.map((e) => `${e.method} ${e.path}`);
@@ -146,7 +146,7 @@ export async function deleteEndpoint(apiId: string, endpointId: string): Promise
 async function candidateFor(api: ApiRow, draft: EndpointDraft): Promise<EndpointData> {
   const std = await loadStandards(api.projectId);
   const entities = toEntityData(await loadEntities(api.projectId));
-  return draftToEndpoint(draft, entities, std, apiPrefix(api.version, api.basePath === '/' ? '' : api.basePath));
+  return draftToEndpoint(draft, entities, std, apiPrefix(api.version, api.basePath === '/' ? '' : api.basePath, std.prefix));
 }
 
 export async function addEndpoint(apiId: string, draft: EndpointDraft): Promise<Api> {

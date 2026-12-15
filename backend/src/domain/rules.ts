@@ -15,6 +15,7 @@ export const RULE_META: Record<string, RuleMeta> = {
   'STD-URL-04': { severity: 'error', weight: 16, adr: true, name: 'Recurso anidado' },
   'STD-URL-01': { severity: 'error', weight: 6, adr: false, name: 'Prefijo de ruta' },
   'STD-FLD-01': { severity: 'warning', weight: 2, adr: false, name: 'Convención de campos' },
+  'STD-PAG-01': { severity: 'warning', weight: 2, adr: false, name: 'Paginación en listados' },
   'ENT-FLD-01': { severity: 'warning', weight: 2, adr: false, name: 'Campo fuera del diccionario' },
   'ENT-NAM-01': { severity: 'warning', weight: 2, adr: false, name: 'Nombre distinto a la entidad' },
   'ENT-TYP-01': { severity: 'error', weight: 8, adr: false, name: 'Tipo incompatible con la entidad' },

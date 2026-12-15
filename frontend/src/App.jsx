@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ThemeProvider, CssBaseline, Box, Typography, Snackbar, Alert } from '@mui/material';
 import { palettes } from './theme/palettes.js';
 import { buildTheme } from './theme/buildTheme.js';
@@ -24,7 +24,12 @@ export default function App() {
   const [view, setView] = useState('projects');
   const [collapsed, setCollapsed] = useState(false);
   const [focusFinding, setFocusFinding] = useState(null);
-  const [ignored, setIgnored] = useState({});
+  // Ignored findings survive a reload. Their IDs are deterministic (audit.ts), so they stay valid.
+  const IGNORED_KEY = 'piolapis.ignored';
+  const [ignored, setIgnored] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(IGNORED_KEY)) ?? {}; } catch { return {}; }
+  });
+  useEffect(() => { localStorage.setItem(IGNORED_KEY, JSON.stringify(ignored)); }, [ignored]);
   const [newApiOpen, setNewApiOpen] = useState(false);
   const [newEndpointOpen, setNewEndpointOpen] = useState(false);
   const [newProjectOpen, setNewProjectOpen] = useState(false);

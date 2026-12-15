@@ -14,7 +14,9 @@ export const normBase = (raw) => {
   return v.startsWith('/') ? v.replace(/\/+$/, '') : `/${v}`;
 };
 
-export const apiPrefix = (version, basePath = '') => `/api/${version}${basePath}`;
+// Same rule as shared/contracts/common/routes.ts: the standards prefix without its version, then the API version.
+const standardsBase = (stdPrefix = '/api/v1') => stdPrefix.replace(/\/v\d+.*$/, '');
+export const apiPrefix = (version, basePath = '', stdPrefix = '/api/v1') => `${standardsBase(stdPrefix)}/${version}${basePath}`;
 
 export const emptyEndpointDraft = (method = 'POST') => ({
   method, path: '', summary: '', status: DEFAULT_STATUS[method],

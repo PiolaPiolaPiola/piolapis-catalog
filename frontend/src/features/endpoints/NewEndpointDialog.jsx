@@ -7,7 +7,7 @@ import { EndpointFields } from './EndpointFields.jsx';
 import * as catalog from '../../api/catalog.js';
 
 export function NewEndpointDialog({ onClose, api, entities, std, onCreate, palette }) {
-  const prefix = apiPrefix(api.version, api.basePath);
+  const prefix = apiPrefix(api.version, api.basePath, std?.prefix);
   const [d, setD] = useState(emptyEndpointDraft('POST'));
   const [format, setFormat] = useState('openapi');
   const [error, setError] = useState('');

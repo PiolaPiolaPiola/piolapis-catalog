@@ -18,7 +18,7 @@ export function NewApiDialog({ open, onClose, onCreate, palette, entities = [], 
   const [error, setError] = useState('');
   const version = form.version.trim() || 'v1';
   const basePath = normBase(form.basePath);
-  const prefix = apiPrefix(version, basePath);
+  const prefix = apiPrefix(version, basePath, std?.prefix);
 
   const readFile = async (file, field) => {
     const text = await file.text();

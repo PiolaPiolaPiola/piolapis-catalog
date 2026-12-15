@@ -9,6 +9,15 @@ export const auditPatchSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('flatten'), path: z.string() }),
   z.object({ type: z.literal('setPrefix'), path: z.string() }),
   z.object({ type: z.literal('setCasing'), casing: z.enum(['camelCase', 'snake_case']) }),
+  z.object({
+    type: z.literal('addQueryParams'),
+    params: z.array(z.object({
+      name: z.string(),
+      type: z.enum(FIELD_TYPES),
+      required: z.boolean(),
+      example: z.union([z.string(), z.number(), z.boolean()]).optional(),
+    })),
+  }),
   z.object({ type: z.literal('addEntityField'), entity: z.string(), field: z.string(), to: z.enum(FIELD_TYPES) }),
   z.object({
     type: z.literal('alignEntity'),

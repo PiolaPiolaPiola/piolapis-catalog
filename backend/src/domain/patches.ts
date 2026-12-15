@@ -19,6 +19,12 @@ export function applyContractPatch(endpoints: EndpointData[], epIndex: number, p
         return { ...e, nestedCreate: false, path: patch.path };
       case 'setPrefix':
         return { ...e, path: patch.path };
+      case 'addQueryParams': {
+        // Adds only the parameters the endpoint does not declare yet.
+        const known = new Set(e.queryParams.map((q) => q.name));
+        const added = patch.params.filter((q) => !known.has(q.name));
+        return { ...e, queryParams: [...e.queryParams, ...added] };
+      }
       case 'setCasing':
         return { ...e, casing: patch.casing as Casing, body: toCasing(e.body, patch.casing as Casing) };
       default:
