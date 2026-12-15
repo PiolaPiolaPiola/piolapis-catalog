@@ -21,7 +21,7 @@ export function NewProjectDialog({ onClose, onCreate }) {
       <DialogContent dividers>
         <Stack spacing={2}>
           {error && <Alert severity="error" sx={{ borderRadius: '12px' }}>{error}</Alert>}
-          <TextField label="Nombre" value={name} onChange={(e) => setName(e.target.value)} autoFocus
+          <TextField label="Nombre" required value={name} onChange={(e) => setName(e.target.value)} autoFocus
             placeholder="Ej. Clínica Sonrisa Azul" helperText="Así se verá en la barra superior y en el menú." />
           <TextField label="Descripción" value={description} onChange={(e) => setDescription(e.target.value)} multiline rows={3}
             placeholder="¿Qué sistema documentas y quién lo usa?" helperText="Opcional. Ayuda a quien llegue después a entender el proyecto."
