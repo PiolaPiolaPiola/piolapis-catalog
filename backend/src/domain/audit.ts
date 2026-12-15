@@ -35,7 +35,9 @@ export function auditContract(api: AuditInput, std: Standards, entities: EntityD
   ) => {
     const meta = RULE_META[rule];
     findings.push({
-      id: `${api.id}:${rule}:${index}`,
+      // The sequence number keeps two findings of the same rule on one endpoint apart.
+      // The audit is deterministic, so the same finding gets the same ID on every read.
+      id: `${api.id}:${rule}:${index}:${findings.length}`,
       rule,
       severity: meta.severity,
       weight: meta.weight,
