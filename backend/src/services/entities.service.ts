@@ -85,6 +85,9 @@ export async function addField(entityId: string, name: string, type: FieldType):
 
 export async function removeField(entityId: string, fieldName: string): Promise<Entity> {
   const row = await findEntityRow(entityId);
+  if (!row.fields.some((f) => f.name === fieldName)) {
+    throw new AppError('FIELD_NOT_FOUND', 'Campo no encontrado', 404);
+  }
   const [updated] = await db
     .update(entities)
     .set({ fields: row.fields.filter((f) => f.name !== fieldName), updatedAt: new Date() })
