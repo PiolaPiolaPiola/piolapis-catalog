@@ -21,14 +21,14 @@ export function Topbar({ view, api, score, mode, setMode, collapsed, setCollapse
       )}
       {/* Ancho fijo: el nombre largo se corta con elipsis y no mueve el resto de la barra. */}
       <TextField select size="small" label="Proyecto" value={activeProjectId ?? ''} onChange={(e) => onChangeProject(e.target.value)}
-        sx={{ width: 240, flex: '0 0 240px', display: { xs: 'none', md: 'block' },
+        sx={{ width: 240, minWidth: 240, maxWidth: 240, flex: '0 0 240px', display: { xs: 'none', md: 'block' },
           '& .MuiSelect-select': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
         slotProps={{ select: { 'aria-label': 'Proyecto activo (cabecera)' } }}>
         {projects.map((p) => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
       </TextField>
       <Tooltip title={mode === 'light' ? T.darkMode : T.lightMode}>
         <IconButton onClick={() => setMode(mode === 'light' ? 'dark' : 'light')} aria-label={mode === 'light' ? T.darkMode : T.lightMode}
-          sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+          sx={{ flexShrink: 0, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
           {mode === 'light' ? <Moon size={18} /> : <Sun size={18} />}
         </IconButton>
       </Tooltip>

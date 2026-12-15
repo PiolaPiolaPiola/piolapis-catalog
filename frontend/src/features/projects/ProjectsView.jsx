@@ -31,7 +31,11 @@ export function ProjectsView({ projects, activeProjectId, onOpen, onDelete, onNe
           return (
             <Panel key={p.id} aria-current={active ? 'true' : undefined} sx={{
               p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5, transition: 'transform .2s ease, background-color .2s ease',
-              ...(active && { bgcolor: palette.soft, border: '2px solid', borderColor: palette.brand, transform: 'scale(1.02)' }),
+              // Borde verde con halo suave: se distingue de las tarjetas sin bordes negros.
+              ...(active && {
+                bgcolor: palette.soft, border: '2px solid', borderColor: palette.lime, transform: 'scale(1.02)',
+                boxShadow: `0 0 0 5px ${palette.lime}33, 0 14px 30px -14px ${palette.lime}`,
+              }),
             }}>
               <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
                 <Box sx={{ minWidth: 0 }}>
