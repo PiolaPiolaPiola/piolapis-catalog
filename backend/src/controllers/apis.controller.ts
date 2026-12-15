@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import type { CreateApiInput, EndpointDraft, ExportQuery, FindingParam } from '../../../shared/contracts/index.js';
+import type { CreateApiInput, EndpointDraft, ExportQuery, FindingParam, UpdateApiInput } from '../../../shared/contracts/index.js';
 import * as apisService from '../services/apis.service.js';
 import * as auditService from '../services/audit.service.js';
 import * as exportService from '../services/export.service.js';
@@ -19,8 +19,17 @@ export const getApiHandler = asyncHandler(async (req: Request, res: Response) =>
   res.json({ data: await apisService.getApi(req.params.apiId) });
 });
 
+export const updateApiHandler = asyncHandler(async (req: Request, res: Response) => {
+  res.json({ data: await apisService.updateApi(req.params.apiId, req.body as UpdateApiInput) });
+});
+
 export const deleteApiHandler = asyncHandler(async (req: Request, res: Response) => {
   await apisService.deleteApi(req.params.apiId);
+  res.status(204).end();
+});
+
+export const deleteEndpointHandler = asyncHandler(async (req: Request, res: Response) => {
+  await apisService.deleteEndpoint(req.params.apiId, req.params.endpointId);
   res.status(204).end();
 });
 

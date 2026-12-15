@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { endpointDraftSchema, endpointSchema } from '../endpoints/endpoints.schemas.js';
 import { HTTP_METHODS } from '../domain/constants.js';
-import { FORMAT_PATTERNS, MESSAGES, routePathField } from '../common/formats.schemas.js';
+import { FORMAT_PATTERNS, MESSAGES } from '../common/formats.schemas.js';
 import { hasDangerousContent, safeTextField } from '../common/security.schemas.js';
 
 // Contract text is OpenAPI JSON or YAML: it may hold "<" in descriptions, so only
@@ -14,11 +14,12 @@ const contractTextField = (max: number, label: string) =>
 
 export const protocolSchema = z.literal('REST');
 
+// Empty is allowed: Data-First defaults to v1, Contract-First takes the version from info.version.
 const versionField = z
   .string()
   .trim()
   .max(20, 'La versión es muy larga')
-  .regex(FORMAT_PATTERNS.apiVersion, MESSAGES.apiVersion);
+  .refine((value) => value === '' || FORMAT_PATTERNS.apiVersion.test(value), MESSAGES.apiVersion);
 
 // Contract-First: the OpenAPI text (JSON or YAML) is parsed by the backend.
 const contractApiSchema = z.object({
@@ -38,7 +39,12 @@ const dataApiSchema = z.object({
   version: versionField,
   owner: safeTextField(120, 'El responsable'),
   protocol: protocolSchema,
-  basePath: routePathField(120),
+  // Optional: empty means the API is served at the prefix root. The slash may be omitted ("payments").
+  basePath: z
+    .string()
+    .trim()
+    .max(120, 'La ruta base es muy larga')
+    .refine((value) => value === '' || FORMAT_PATTERNS.routePath.test(value.startsWith('/') ? value : `/${value}`), MESSAGES.routePath),
   adr: safeTextField(100_000, 'El ADR'),
   endpoints: z.array(endpointDraftSchema).max(200),
 });
@@ -70,6 +76,20 @@ export const apiSchema = z.object({
   updatedAt: z.string(),
 });
 
+// Only the API's own data is editable; version and base path are fixed.
+export const updateApiSchema = z
+  .object({
+    name: safeTextField(120, 'El nombre de la API', 1).optional(),
+    owner: safeTextField(120, 'El responsable').optional(),
+    adr: safeTextField(100_000, 'El ADR').optional(),
+  })
+  .refine((value) => Object.values(value).some((v) => v !== undefined), 'No hay cambios que guardar');
+
+export const endpointParamSchema = z.object({
+  apiId: z.string().uuid('El identificador no es válido'),
+  endpointId: z.string().uuid('El identificador no es válido'),
+});
+
 export const apiIdParamSchema = z.object({
   apiId: z.string().uuid('El identificador no es válido'),
 });
@@ -81,5 +101,6 @@ export const projectIdParamSchema = z.object({
 export const endpointMethodSchema = z.enum(HTTP_METHODS);
 
 export type CreateApiInput = z.infer<typeof createApiSchema>;
+export type UpdateApiInput = z.infer<typeof updateApiSchema>;
 export type ApiSummary = z.infer<typeof apiSummarySchema>;
 export type Api = z.infer<typeof apiSchema>;

@@ -3,10 +3,12 @@ import {
   apiIdParamSchema,
   createApiSchema,
   endpointDraftSchema,
+  endpointParamSchema,
   exportQuerySchema,
   findingParamSchema,
   previewEndpointSchema,
   projectIdParamSchema,
+  updateApiSchema,
 } from '../../../shared/contracts/index.js';
 import { validate } from '../middleware/validation.js';
 import {
@@ -15,6 +17,8 @@ import {
   applyFindingHandler,
   createApiHandler,
   deleteApiHandler,
+  deleteEndpointHandler,
+  updateApiHandler,
   exportHandler,
   getApiHandler,
   getAuditHandler,
@@ -28,9 +32,11 @@ apisRouter.get('/projects/:projectId/apis', validate({ params: projectIdParamSch
 apisRouter.post('/projects/:projectId/apis', validate({ params: projectIdParamSchema, body: createApiSchema }), createApiHandler);
 
 apisRouter.get('/apis/:apiId', validate({ params: apiIdParamSchema }), getApiHandler);
+apisRouter.patch('/apis/:apiId', validate({ params: apiIdParamSchema, body: updateApiSchema }), updateApiHandler);
 apisRouter.delete('/apis/:apiId', validate({ params: apiIdParamSchema }), deleteApiHandler);
 
 apisRouter.post('/apis/:apiId/endpoints', validate({ params: apiIdParamSchema, body: endpointDraftSchema }), addEndpointHandler);
+apisRouter.delete('/apis/:apiId/endpoints/:endpointId', validate({ params: endpointParamSchema }), deleteEndpointHandler);
 apisRouter.post('/apis/:apiId/endpoints/preview', validate({ params: apiIdParamSchema, body: previewEndpointSchema }), previewEndpointHandler);
 
 apisRouter.get('/apis/:apiId/audit', validate({ params: apiIdParamSchema }), getAuditHandler);

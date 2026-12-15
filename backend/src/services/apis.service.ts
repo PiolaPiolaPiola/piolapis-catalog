@@ -1,9 +1,9 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../db/connection.js';
 import { projectsApis, projectsEndpoints } from '../db/schema/index.js';
 import type { ApiRow } from '../db/schema/index.js';
 import { AppError } from '../middleware/error-handler.js';
-import type { Api, ApiSummary, CreateApiInput, EndpointDraft, ExportDocument } from '../../../shared/contracts/index.js';
+import type { Api, ApiSummary, CreateApiInput, EndpointDraft, ExportDocument, UpdateApiInput } from '../../../shared/contracts/index.js';
 import { auditContract } from '../domain/audit.js';
 import { buildGuide, buildOpenApi, buildPostman, toYaml } from '../domain/exporters.js';
 import { draftToEndpoint, apiPrefix, normalizeBasePath } from '../domain/endpoint-builder.js';
@@ -119,6 +119,27 @@ export async function createApi(projectId: string, input: CreateApiInput): Promi
 export async function deleteApi(apiId: string): Promise<void> {
   const deleted = await db.delete(projectsApis).where(eq(projectsApis.id, apiId)).returning({ id: projectsApis.id });
   if (deleted.length === 0) throw new AppError('API_NOT_FOUND', 'API no encontrada', 404);
+}
+
+// Edits the API's own data. Version and base path stay fixed: they are part of every endpoint's path.
+export async function updateApi(apiId: string, input: UpdateApiInput): Promise<Api> {
+  const changes: Partial<typeof projectsApis.$inferInsert> = {};
+  if (input.name !== undefined) changes.name = input.name;
+  if (input.owner !== undefined) changes.owner = input.owner;
+  if (input.adr !== undefined) changes.adr = input.adr.trim() ? input.adr.split('\n') : [ADR_PLACEHOLDER];
+  if (Object.keys(changes).length === 0) return getApi(apiId);
+  const { row } = await loadApi(apiId);
+  await db.update(projectsApis).set({ ...changes, updatedAt: new Date() }).where(eq(projectsApis.id, apiId))
+    .catch((error: unknown) => conflictError(error, `Ya existe una API llamada ${input.name ?? row.name} ${row.version}.`));
+  return getApi(apiId);
+}
+
+export async function deleteEndpoint(apiId: string, endpointId: string): Promise<void> {
+  const deleted = await db
+    .delete(projectsEndpoints)
+    .where(and(eq(projectsEndpoints.id, endpointId), eq(projectsEndpoints.apiId, apiId)))
+    .returning({ id: projectsEndpoints.id });
+  if (deleted.length === 0) throw new AppError('ENDPOINT_NOT_FOUND', 'Endpoint no encontrado', 404);
 }
 
 // Builds the candidate endpoint the "Nuevo endpoint" dialog previews and adds.
